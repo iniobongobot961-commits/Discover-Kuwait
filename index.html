@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discover Kuwait</title>
+<meta name="theme-color" content="#0e5c63">
+<meta name="description" content="Hotels, parks, malls, beaches, restaurants and hidden gems across Kuwait.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --teal:#0e5c63; --teal-dark:#0a4449; --sand:#f6efe3; --sand-2:#ecdfc8;
+    --gold:#e0a64b; --ink:#1f2a2c; --muted:#6b7577; --card:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;background:var(--sand);color:var(--ink);min-height:100vh;padding-bottom:84px}
+  header{background:linear-gradient(160deg,var(--teal) 0%,var(--teal-dark) 100%);color:#fff;padding:28px 18px 22px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,207,120,.22);pointer-events:none}
+  .brand{font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.8}
+  [dir=rtl] .brand{letter-spacing:0}
+  h1{font-size:28px;margin:4px 0 4px;font-weight:800}
+  .sub{font-size:14px;opacity:.85}
+  #langBtn{position:absolute;top:18px;inset-inline-end:16px;z-index:2;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;cursor:pointer}
+  .search{margin-top:16px;position:relative;z-index:1}
+  .search input{width:100%;padding:13px 16px;padding-inline-start:42px;border-radius:14px;border:none;font-size:16px;background:#fff;color:var(--ink);outline:none}
+  .search svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--muted)}
+  .tools{display:flex;gap:8px;padding:14px 18px 0;align-items:center}
+  #nearBtn{border:1px solid var(--teal);background:#fff;color:var(--teal);padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer}
+  #nearBtn.active{background:var(--teal);color:#fff}
+  #nearMsg{font-size:12.5px;color:var(--muted);flex:1}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 18px 6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--sand-2);background:#fff;padding:9px 14px;border-radius:999px;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .chip.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .count{padding:6px 18px 4px;font-size:13px;color:var(--muted)}
+  main{padding:6px 14px}
+  .card{background:var(--card);border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 2px 10px rgba(14,92,99,.07);position:relative}
+  .card .top{display:flex;align-items:flex-start;gap:12px}
+  .emoji{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 auto;background:var(--sand)}
+  .card h3{font-size:17px;line-height:1.3;padding-inline-end:34px}
+  .meta{font-size:13px;color:var(--muted);margin-top:3px}
+  .dist{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;color:var(--teal);background:#e6f1f1;padding:3px 8px;border-radius:999px}
+  .desc{font-size:14.5px;line-height:1.55;margin-top:10px;color:#34403f}
+  .tip{font-size:13.5px;margin-top:8px;background:#fff7e8;border-inline-start:3px solid var(--gold);padding:7px 10px;border-radius:8px;color:#5a4a2c}
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .btn{flex:1;text-align:center;text-decoration:none;font-size:14px;font-weight:600;padding:10px;border-radius:12px;border:none;cursor:pointer;display:block}
+  .btn.primary{background:var(--teal);color:#fff}
+  .btn.ghost{background:var(--sand);color:var(--teal)}
+  .fav{position:absolute;top:12px;inset-inline-end:12px;background:none;border:none;font-size:22px;cursor:pointer;line-height:1;padding:4px}
+  .empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:15px}
+  .section-title{font-size:19px;font-weight:800;margin:18px 4px 4px}
+  .section-sub{font-size:14px;color:var(--muted);margin:0 4px 6px;line-height:1.5}
+  .tips-card ul{padding-inline-start:20px}
+  .tips-card li{font-size:14.5px;line-height:1.55;margin:6px 0;color:#34403f}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid var(--sand-2);padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
+  nav button{flex:1;background:none;border:none;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit}
+  nav button span{font-size:20px}
+  nav button.active{color:var(--teal);font-weight:700}
+  footer{text-align:center;font-size:12px;color:var(--muted);padding:20px 0 10px}
+  .note{font-size:12.5px;color:var(--muted);text-align:center;padding:4px 20px 0}
+  #installBar{display:none;margin:12px 14px 0;background:#fff;border-radius:14px;padding:12px 14px;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(14,92,99,.08)}
+  #installBar p{flex:1;font-size:14px}
+  #installBar button{background:var(--gold);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700}
+  .hide{display:none !important}
+</style>
+</head>
+<body>
+
+<header>
+  <button id="langBtn" aria-label="Language">عربي</button>
+  <div class="brand" data-t="brand"></div>
+  <h1 data-t="title"></h1>
+  <div class="sub" data-t="subtitle"></div>
+  <div class="search" id="searchBox">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" autocomplete="off">
+  </div>
+</header>
+
+<div id="installBar"><p data-t="install"></p><button id="installBtn" data-t="installBtn"></button></div>
+
+<div id="exploreView">
+  <div class="tools"><button id="nearBtn"></button><span id="nearMsg"></span></div>
+  <div class="chips" id="chips"></div>
+  <div class="count" id="count"></div>
+  <main id="list"></main>
+</div>
+
+<div id="rideView" class="hide"><main id="rides"></main></div>
+
+<p class="note" data-t="note"></p>
+<footer>Created by Iniobong Obot</footer>
+
+<nav>
+  <button id="navAll" class="active"><span>🧭</span><b data-t="navExplore"></b></button>
+  <button id="navRide"><span>🚕</span><b data-t="navRide"></b></button>
+  <button id="navFav"><span>❤️</span><b data-t="navSaved"></b></button>
+</nav>
+
+<script>
+/* ============================================================
+   OPTIONAL: Google Sheet link
+   Paste your published Google Sheet CSV link here so you can
+   add or edit places without touching this file.
+   Columns: name | category | area | description | tip | lat | lng |
+            name_ar | area_ar | description_ar | tip_ar
+   ============================================================ */
+const SHEET_CSV_URL = "";
+
+/* ---------- interface text ---------- */
+const T = {
+  en: {
+    brand:"Your guide to", title:"Discover Kuwait", subtitle:"Hotels, parks, food, beaches & hidden gems",
+    search:"Search places or areas…", install:"Install Discover Kuwait on your phone", installBtn:"Install",
+    note:"Opening hours, prices and app services change. Please check before you go.",
+    navExplore:"Explore", navRide:"Get Around", navSaved:"Saved",
+    near:"📍 Near me", nearOn:"📍 Sorted by distance", locating:"Finding your location…",
+    locErr:"Couldn't get your location. Allow location access and try again.",
+    nearHint:"Distances are straight-line and approximate.",
+    place:"place", places:"places", saved:"saved",
+    emptySaved:"No saved places yet.<br>Tap the 🤍 on any place to save it.", emptySearch:"No places found. Try another search.",
+    directions:"📍 Directions", share:"↗ Share", copied:"Copied to clipboard", away:"km away", foundOn:"Found on Discover Kuwait",
+    rideTitle:"Ride-hailing apps", rideSub:"Book a car with an app instead of hailing a street taxi. Prices show before you book.",
+    openApp:"Get the app", rideTipsTitle:"Good to know"
+  },
+  ar: {
+    brand:"دليلك إلى", title:"اكتشف الكويت", subtitle:"فنادق، حدائق، مطاعم، شواطئ وجواهر مخفية",
+    search:"ابحث عن مكان أو منطقة…", install:"ثبّت تطبيق اكتشف الكويت على هاتفك", installBtn:"تثبيت",
+    note:"قد تتغير مواعيد العمل والأسعار وخدمات التطبيقات. يُرجى التأكد قبل الذهاب.",
+    navExplore:"استكشف", navRide:"التنقل", navSaved:"المحفوظة",
+    near:"📍 بالقرب مني", nearOn:"📍 مرتبة حسب المسافة", locating:"جارٍ تحديد موقعك…",
+    locErr:"تعذّر تحديد موقعك. اسمح بالوصول إلى الموقع وحاول مجدداً.",
+    nearHint:"المسافات تقريبية وبخط مستقيم.",
+    place:"مكان", places:"أماكن", saved:"محفوظة",
+    emptySaved:"لا توجد أماكن محفوظة بعد.<br>اضغط 🤍 على أي مكان لحفظه.", emptySearch:"لم يتم العثور على أماكن. جرّب بحثاً آخر.",
+    directions:"📍 الاتجاهات", share:"↗ مشاركة", copied:"تم النسخ", away:"كم", foundOn:"من تطبيق اكتشف الكويت",
+    rideTitle:"تطبيقات توصيل الركاب", rideSub:"احجز سيارة عبر تطبيق بدلاً من إيقاف سيارة أجرة في الشارع. يظهر السعر قبل الحجز.",
+    openApp:"حمّل التطبيق", rideTipsTitle:"معلومات مفيدة"
+  }
+};
+
+const CATEGORIES = [
+  { id:"all",       en:"All",                 ar:"الكل",               emoji:"✨" },
+  { id:"food",      en:"Restaurants & Cafés", ar:"مطاعم ومقاهٍ",        emoji:"🍽️" },
+  { id:"landmarks", en:"Landmarks",           ar:"معالم",              emoji:"🏙️" },
+  { id:"parks",     en:"Parks",               ar:"حدائق",              emoji:"🌳" },
+  { id:"malls",     en:"Malls",               ar:"مجمعات تجارية",      emoji:"🛍️" },
+  { id:"beaches",   en:"Beaches",             ar:"شواطئ",              emoji:"🏖️" },
+  { id:"gems",      en:"Hidden Gems",         ar:"جواهر مخفية",        emoji:"💎" },
+  { id:"culture",   en:"Museums & Culture",   ar:"متاحف وثقافة",       emoji:"🏛️" },
+  { id:"hotels",    en:"Hotels",              ar:"فنادق",              emoji:"🏨" }
+];
+
+/* ---------- ride-hailing apps ---------- */
+const RIDES = [
+  { name:"WIYAK", name_ar:"وياك", emoji:"🚘", link:"https://play.google.com/store/apps/details?id=com.wiyak.passenger",
+    desc:"Kuwait's all-in-one app: book taxi rides with live tracking and upfront fares, hire a chauffeur for up to 24 hours, send packages or get roadside assistance. Available 24/7; pay by cash or card, or split the fare.",
+    desc_ar:"تطبيق كويتي متكامل: احجز سيارة أجرة مع تتبّع مباشر وسعر واضح مسبقاً، أو استأجر سيارة مع سائق حتى 24 ساعة، أو أرسل طرودك، أو اطلب المساعدة على الطريق. متاح على مدار الساعة، والدفع نقداً أو بالبطاقة أو بتقسيم الأجرة." },
+  { name:"Uber", name_ar:"أوبر", emoji:"🚗", link:"https://www.uber.com/global/en/r/cities/kuwait-city-kuwait-kw",
+    desc:"Launched in Kuwait in September 2026. Choose Taxi, Comfort, Black or Lux, add extra stops, or reserve a ride in advance.",
+    desc_ar:"انطلق في الكويت في سبتمبر 2026. اختر بين تاكسي أو كومفورت أو بلاك أو لوكس، وأضف محطات إضافية أو احجز رحلتك مسبقاً." },
+  { name:"Careem", name_ar:"كريم", emoji:"🟢", link:"https://www.careem.com",
+    desc:"In Kuwait since 2017 and widely used. One app for rides, food and groceries; pay by card or cash.",
+    desc_ar:"موجود في الكويت منذ 2017 ومستخدم على نطاق واسع. تطبيق واحد للرحلات والطعام والبقالة، والدفع بالبطاقة أو نقداً." },
+  { name:"RideRove", name_ar:"رايد روف", emoji:"🚙", link:"https://apps.apple.com/app/id1456118203",
+    desc:"A local Kuwaiti ride app available 24/7, with newer cars and professional drivers. Works only in Kuwait.",
+    desc_ar:"تطبيق كويتي محلي متاح على مدار الساعة، بسيارات حديثة وسائقين محترفين. يعمل داخل الكويت فقط." }
+];
+const RIDE_TIPS = {
+  en:[
+    "Download and set up your app (with a payment card) before you arrive.",
+    "At the airport, app pickups may not happen right at the terminal. Follow the app's pickup instructions and pin your exact spot.",
+    "Avoid unofficial drivers who approach you in the arrivals hall; use an app or the official taxi rank.",
+    "Check the driver's name, car and plate number in the app before you get in."
+  ],
+  ar:[
+    "حمّل التطبيق وجهّزه (مع بطاقة الدفع) قبل وصولك.",
+    "في المطار قد لا يتم الاستلام عند مبنى الركاب مباشرة. اتبع تعليمات نقطة الاستلام في التطبيق وحدد موقعك بدقة.",
+    "تجنّب السائقين غير الرسميين في صالة الوصول، واستخدم التطبيق أو موقف سيارات الأجرة الرسمي.",
+    "تأكد من اسم السائق ونوع السيارة ورقم اللوحة في التطبيق قبل الركوب."
+  ]
+};
+
+/* ---------- places (coordinates are approximate) ---------- */
+let PLACES = [
+  // Restaurants & cafés
+  { name:"Mais Alghanim", category:"food", area:"Arabian Gulf Street, Kuwait City", lat:29.387, lng:48.003,
+    description:"One of Kuwait's oldest and best-loved restaurants, serving Lebanese grills on Gulf Road near Kuwait Towers.", tip:"Sit outside in the cooler months.",
+    name_ar:"ميس الغانم", area_ar:"شارع الخليج العربي، مدينة الكويت", description_ar:"من أقدم مطاعم الكويت وأحبّها، يقدّم المشويات اللبنانية على شارع الخليج قرب أبراج الكويت.", tip_ar:"الجلسات الخارجية رائعة في الأشهر الباردة." },
+  { name:"Freej Swaileh", category:"food", area:"Salmiya (also in Mubarakiya)", lat:29.340, lng:48.075,
+    description:"Authentic Kuwaiti food like machboos and grills, served in a setting styled like an old Kuwaiti neighbourhood.", tip:"Try the machboos. Expect a queue at dinner time.",
+    name_ar:"فريج صويلح", area_ar:"السالمية (وفرع في المباركية)", description_ar:"أكلات كويتية أصيلة مثل المجبوس والمشويات، في أجواء تشبه حيّاً كويتياً قديماً.", tip_ar:"جرّب المجبوس، وتوقّع زحاماً وقت العشاء." },
+  { name:"Al Boom", category:"food", area:"Salwa (Radisson Blu Hotel)", lat:29.295, lng:48.080,
+    description:"Seafood and steaks served inside a traditional Kuwaiti boom ship built in 1979.", tip:"Book ahead for dinner.",
+    name_ar:"مطعم البوم", area_ar:"سلوى (فندق راديسون بلو)", description_ar:"مأكولات بحرية ولحوم داخل سفينة «بوم» كويتية تقليدية بُنيت عام 1979.", tip_ar:"يُفضّل الحجز المسبق للعشاء." },
+  { name:"Cantina", category:"food", area:"Shuwaikh Industrial, Street 28", lat:29.333, lng:47.945,
+    description:"Italian-Mediterranean cooking by chef Basmah Marouf. Named the Best Restaurant in Kuwait 2026 by Middle East & North Africa's 50 Best.", tip:"Go by car and book ahead.",
+    name_ar:"كانتينا", area_ar:"الشويخ الصناعية، شارع 28", description_ar:"مطبخ إيطالي متوسطي للشيف بسمة معروف، اختير أفضل مطعم في الكويت لعام 2026 ضمن قائمة أفضل 50 مطعماً في الشرق الأوسط وشمال أفريقيا.", tip_ar:"اذهب بالسيارة واحجز مسبقاً." },
+  { name:"Matbakhi", category:"food", area:"Kuwait City",
+    description:"A modern take on Palestinian cooking, listed in Middle East & North Africa's 50 Best Restaurants 2026.", tip:"Check the branch location on the map before you go.",
+    name_ar:"مطبخي", area_ar:"مدينة الكويت", description_ar:"نكهات فلسطينية بلمسة عصرية، ضمن قائمة أفضل 50 مطعماً في الشرق الأوسط وشمال أفريقيا لعام 2026.", tip_ar:"تأكد من موقع الفرع على الخريطة قبل الذهاب." },
+  { name:"White Robata", category:"food", area:"Kuwait City",
+    description:"A Japanese robata grill that made the region's 50 Best Restaurants list in 2022 and 2023.", tip:"Book ahead at weekends.",
+    name_ar:"وايت روباتا", area_ar:"مدينة الكويت", description_ar:"مطعم ياباني للشواء على طريقة الروباتا، دخل قائمة أفضل 50 مطعماً في المنطقة عامَي 2022 و2023.", tip_ar:"يُفضّل الحجز في عطلة نهاية الأسبوع." },
+  { name:"Horizon at Kuwait Towers", category:"food", area:"Dasman, Kuwait Towers", lat:29.3896, lng:48.0035,
+    description:"Dine inside Kuwait Towers with views over the Gulf and the city.", tip:"Pair it with a visit to the viewing sphere.",
+    name_ar:"مطعم هورايزن - أبراج الكويت", area_ar:"الدسمان، أبراج الكويت", description_ar:"تناول الطعام داخل أبراج الكويت مع إطلالة على الخليج والمدينة.", tip_ar:"اجمعه مع زيارة كرة المشاهدة." },
+  { name:"Shawarma Mishref", category:"food", area:"Mishref", lat:29.270, lng:48.060,
+    description:"A simple, much-loved shawarma spot, picked by Condé Nast Traveler among the best places to eat in Kuwait.", tip:"Great quick meal at a good price.",
+    name_ar:"شاورما مشرف", area_ar:"مشرف", description_ar:"محل شاورما بسيط ومحبوب، اختارته مجلة كوندي ناست ترافلر ضمن أفضل أماكن الأكل في الكويت.", tip_ar:"وجبة سريعة رائعة بسعر مناسب." },
+  { name:"Jumo Coffee Roasters", category:"food", area:"Several branches",
+    description:"Specialty coffee in a cosy, calm setting. A favourite for working or reading.", tip:"The main branch is the best known.",
+    name_ar:"جومو لتحميص القهوة", area_ar:"عدة فروع", description_ar:"قهوة مختصة في أجواء دافئة وهادئة، ومكان مفضّل للعمل أو القراءة.", tip_ar:"الفرع الرئيسي هو الأشهر." },
+  { name:"Richards Coffee", category:"food", area:"Several branches",
+    description:"A local specialty coffee shop popular with people across Kuwait.", tip:"A nice spot to meet friends.",
+    name_ar:"ريتشاردز كوفي", area_ar:"عدة فروع", description_ar:"مقهى قهوة مختصة محلي يحبه الناس في أنحاء الكويت.", tip_ar:"مكان لطيف للقاء الأصدقاء." },
+
+  // Landmarks
+  { name:"Kuwait Towers", category:"landmarks", area:"Dasman, Arabian Gulf Street", lat:29.3896, lng:48.0035,
+    description:"Kuwait's most famous landmark: three towers on the waterfront, with a viewing sphere looking over the Gulf and the city.", tip:"Go around sunset for the best photos.",
+    name_ar:"أبراج الكويت", area_ar:"الدسمان، شارع الخليج العربي", description_ar:"أشهر معالم الكويت: ثلاثة أبراج على الواجهة البحرية، مع كرة مشاهدة تطل على الخليج والمدينة.", tip_ar:"اذهب وقت الغروب لأجمل الصور." },
+  { name:"Grand Mosque", category:"landmarks", area:"Kuwait City", lat:29.379, lng:47.989,
+    description:"The country's largest mosque, with beautiful Islamic architecture, carved wood and a huge prayer hall. Visitor tours are offered.", tip:"Dress modestly; women are usually given an abaya at the entrance.",
+    name_ar:"المسجد الكبير", area_ar:"مدينة الكويت", description_ar:"أكبر مسجد في البلاد، بعمارة إسلامية رائعة وزخارف خشبية وقاعة صلاة ضخمة. تتوفر جولات للزوار.", tip_ar:"يُرجى ارتداء ملابس محتشمة، وتُعطى النساء عادةً عباءة عند المدخل." },
+  { name:"Souq Al Mubarakiya", category:"landmarks", area:"Kuwait City", lat:29.376, lng:47.974,
+    description:"One of Kuwait's oldest markets. Wander lanes of spices, dates, perfumes and souvenirs, and eat at the busy courtyard restaurants.", tip:"Evenings are lively and cooler.",
+    name_ar:"سوق المباركية", area_ar:"مدينة الكويت", description_ar:"من أقدم أسواق الكويت. تجوّل بين محلات البهارات والتمور والعطور والهدايا، وتناول الطعام في مطاعم الساحة المزدحمة.", tip_ar:"المساء أكثر حيوية وأبرد جواً." },
+  { name:"Liberation Tower", category:"landmarks", area:"Sharq", lat:29.365, lng:47.993,
+    description:"A tall telecommunications tower named for the 1991 liberation of Kuwait. A striking sight on the city skyline.", tip:"Best enjoyed from the outside and from nearby streets.",
+    name_ar:"برج التحرير", area_ar:"شرق", description_ar:"برج اتصالات شاهق سُمّي تخليداً لتحرير الكويت عام 1991، ومنظر لافت في أفق المدينة.", tip_ar:"يُستمتع به من الخارج ومن الشوارع القريبة." },
+  { name:"Al Hamra Tower", category:"landmarks", area:"Sharq", lat:29.379, lng:47.993,
+    description:"Kuwait's tallest building, famous for its twisting shape. There's a shopping and dining centre at its base.", tip:"Pair it with a walk along the nearby corniche.",
+    name_ar:"برج الحمراء", area_ar:"شرق", description_ar:"أطول مبنى في الكويت، يشتهر بشكله الملتوي، وفي أسفله مركز للتسوق والمطاعم.", tip_ar:"اجمع زيارته مع نزهة على الكورنيش القريب." },
+  { name:"Dhow Harbour & Sharq Fish Market", category:"landmarks", area:"Sharq", lat:29.383, lng:47.998,
+    description:"Traditional wooden dhows docked by the waterfront, next to the fish market where fresh catch is sold daily.", tip:"Go in the morning to see the market at its busiest.",
+    name_ar:"ميناء السفن الشراعية وسوق شرق للسمك", area_ar:"شرق", description_ar:"سفن خشبية تقليدية راسية على الواجهة البحرية، بجوار سوق السمك حيث يُباع الصيد الطازج يومياً.", tip_ar:"اذهب صباحاً لترى السوق في ذروة نشاطه." },
+
+  // Parks
+  { name:"Al Shaheed Park", category:"parks", area:"Kuwait City", lat:29.370, lng:47.985,
+    description:"A huge green park in the city centre with walking paths, lakes, gardens and museums. Its new third phase added an ice rink, a snow attraction, karting and a theatre.", tip:"Some new attractions need booking in advance.",
+    name_ar:"حديقة الشهيد", area_ar:"مدينة الكويت", description_ar:"حديقة خضراء ضخمة وسط المدينة فيها ممرات مشي وبحيرات وحدائق ومتاحف. وأضافت مرحلتها الثالثة الجديدة حلبة تزلج وأجواء ثلجية وكارتينغ ومسرحاً.", tip_ar:"بعض المرافق الجديدة تحتاج إلى حجز مسبق." },
+  { name:"Arabian Gulf Street Corniche", category:"parks", area:"Kuwait City to Salmiya", lat:29.370, lng:48.020,
+    description:"A long seaside promenade with walkways, small beaches, cafés and views of the Gulf. Great for evening walks and cycling.", tip:"Popular at weekends after sunset.",
+    name_ar:"كورنيش شارع الخليج العربي", area_ar:"من مدينة الكويت إلى السالمية", description_ar:"ممشى بحري طويل فيه ممرات وشواطئ صغيرة ومقاهٍ وإطلالات على الخليج. رائع للمشي وركوب الدراجات مساءً.", tip_ar:"مزدحم في عطلة نهاية الأسبوع بعد الغروب." },
+  { name:"Marina Crescent", category:"parks", area:"Salmiya", lat:29.343, lng:48.065,
+    description:"A curved waterfront walkway beside Marina Mall with restaurants, cafés and views of the marina boats.", tip:"Lovely for a relaxed evening stroll.",
+    name_ar:"مارينا كريسنت", area_ar:"السالمية", description_ar:"ممشى بحري على شكل هلال بجانب مارينا مول، فيه مطاعم ومقاهٍ وإطلالات على قوارب المرسى.", tip_ar:"جميل لنزهة مسائية هادئة." },
+  { name:"South Sabahiya Park", category:"parks", area:"Sabahiya", lat:29.115, lng:48.105,
+    description:"A family park in the south with play areas, open lawns and space for picnics.", tip:"Check the season dates before going.",
+    name_ar:"حديقة جنوب الصباحية", area_ar:"الصباحية", description_ar:"حديقة عائلية في الجنوب فيها مناطق ألعاب ومسطحات خضراء ومساحات للنزهات.", tip_ar:"تأكد من مواعيد الموسم قبل الذهاب." },
+
+  // Malls
+  { name:"The Avenues", category:"malls", area:"Al Rai", lat:29.3035, lng:47.933,
+    description:"Kuwait's biggest mall, with themed districts, hundreds of shops, cinemas and restaurants. Easy to spend a whole day here.", tip:"Weekday mornings are much quieter.",
+    name_ar:"الأفنيوز", area_ar:"الري", description_ar:"أكبر مجمع تجاري في الكويت، بمناطق ذات طابع خاص ومئات المحلات ودور سينما ومطاعم. يمكنك قضاء يوم كامل فيه.", tip_ar:"صباح أيام الأسبوع أهدأ بكثير." },
+  { name:"360 Mall", category:"malls", area:"South Surra", lat:29.267, lng:47.996,
+    description:"An upscale mall with a large indoor garden, cinema, family entertainment and fine dining.", tip:"The indoor garden is a nice quiet spot.",
+    name_ar:"مجمع 360", area_ar:"جنوب السرة", description_ar:"مجمع راقٍ فيه حديقة داخلية كبيرة وسينما وترفيه عائلي ومطاعم فاخرة.", tip_ar:"الحديقة الداخلية مكان هادئ ولطيف." },
+  { name:"Marina Mall", category:"malls", area:"Salmiya", lat:29.344, lng:48.064,
+    description:"A waterfront mall connected to Marina Crescent, mixing shopping with sea views and outdoor dining.", tip:"Combine with a walk on Marina Crescent.",
+    name_ar:"مارينا مول", area_ar:"السالمية", description_ar:"مجمع على الواجهة البحرية متصل بمارينا كريسنت، يجمع بين التسوق وإطلالات البحر والجلسات الخارجية.", tip_ar:"اجمعه مع نزهة في مارينا كريسنت." },
+  { name:"Al Kout Mall", category:"malls", area:"Fahaheel", lat:29.078, lng:48.140,
+    description:"A seaside mall in the south with an open-air waterfront walkway, cafés and a family atmosphere.", tip:"The waterfront is beautiful in the evening.",
+    name_ar:"مجمع الكوت", area_ar:"الفحيحيل", description_ar:"مجمع بحري في الجنوب بممشى مفتوح على الواجهة البحرية ومقاهٍ وأجواء عائلية.", tip_ar:"الواجهة البحرية جميلة في المساء." },
+  { name:"Assima Mall", category:"malls", area:"Kuwait City", lat:29.3735, lng:47.980,
+    description:"A modern mall in the heart of the city with shopping, dining and entertainment.", tip:"Good stop when you're exploring the city centre.",
+    name_ar:"مجمع العاصمة", area_ar:"مدينة الكويت", description_ar:"مجمع حديث في قلب المدينة للتسوق والمطاعم والترفيه.", tip_ar:"محطة مناسبة أثناء استكشاف وسط المدينة." },
+  { name:"Al Khiran Mall", category:"malls", area:"Sabah Al-Ahmad Sea City", lat:28.645, lng:48.370,
+    description:"A large mall in the far south, next to the lagoons of Sabah Al-Ahmad Sea City.", tip:"Great add-on to a day trip south.",
+    name_ar:"مجمع الخيران", area_ar:"مدينة صباح الأحمد البحرية", description_ar:"مجمع كبير في أقصى الجنوب بجوار بحيرات مدينة صباح الأحمد البحرية.", tip_ar:"إضافة رائعة لرحلة يوم إلى الجنوب." },
+
+  // Beaches
+  { name:"Messila Beach", category:"beaches", area:"Messila", lat:29.266, lng:48.095,
+    description:"A popular beach area south of the city with calm water and resort facilities nearby.", tip:"Bring shade and water in warmer months.",
+    name_ar:"شاطئ المسيلة", area_ar:"المسيلة", description_ar:"شاطئ شهير جنوب المدينة بمياه هادئة ومنتجعات قريبة.", tip_ar:"أحضر مظلة وماء في الأشهر الحارة." },
+  { name:"Al Bida'a Beach", category:"beaches", area:"Salmiya / Bida'a", lat:29.315, lng:48.090,
+    description:"A public beach along Gulf Road, easy to reach and good for an evening by the sea.", tip:"Busy on weekend evenings.",
+    name_ar:"شاطئ البدع", area_ar:"السالمية / البدع", description_ar:"شاطئ عام على شارع الخليج، سهل الوصول ومناسب لأمسية على البحر.", tip_ar:"مزدحم في أمسيات نهاية الأسبوع." },
+  { name:"Shuwaikh Beach", category:"beaches", area:"Shuwaikh", lat:29.355, lng:47.940,
+    description:"A city beach close to Kuwait City with walking space and views of the skyline.", tip:"Nice spot for a quick seaside break in town.",
+    name_ar:"شاطئ الشويخ", area_ar:"الشويخ", description_ar:"شاطئ قريب من مدينة الكويت فيه مساحات للمشي وإطلالة على أفق المدينة.", tip_ar:"مكان جميل لاستراحة بحرية سريعة داخل المدينة." },
+  { name:"Sabah Al-Ahmad Sea City", category:"beaches", area:"Al Khiran (south)", lat:28.640, lng:48.360,
+    description:"A planned seaside city built around lagoons and canals, with clear water, beaches and chalets.", tip:"About an hour's drive south of Kuwait City.",
+    name_ar:"مدينة صباح الأحمد البحرية", area_ar:"الخيران (الجنوب)", description_ar:"مدينة ساحلية مخططة حول بحيرات وقنوات، بمياه صافية وشواطئ وشاليهات.", tip_ar:"على بُعد ساعة تقريباً بالسيارة جنوب مدينة الكويت." },
+
+  // Hidden gems
+  { name:"Failaka Island", category:"gems", area:"Off the coast (ferry)", lat:29.440, lng:48.330,
+    description:"An island with ancient Greek ruins, old Kuwaiti houses and quiet beaches, reached by ferry.", tip:"Check ferry times and book ahead.",
+    name_ar:"جزيرة فيلكا", area_ar:"قبالة الساحل (بالعبّارة)", description_ar:"جزيرة فيها آثار إغريقية قديمة وبيوت كويتية قديمة وشواطئ هادئة، يُوصل إليها بالعبّارة.", tip_ar:"تحقق من مواعيد العبّارة واحجز مسبقاً." },
+  { name:"Bayt Al Sadu (Sadu House)", category:"gems", area:"Kuwait City", lat:29.387, lng:47.993,
+    description:"A traditional house dedicated to Sadu, the colourful Bedouin weaving of the region. You can often watch weavers at work.", tip:"A peaceful escape near the waterfront.",
+    name_ar:"بيت السدو", area_ar:"مدينة الكويت", description_ar:"بيت تقليدي مخصص للسدو، النسيج البدوي الملوّن في المنطقة. وغالباً يمكنك مشاهدة النسّاجات أثناء العمل.", tip_ar:"ملاذ هادئ قرب الواجهة البحرية." },
+  { name:"The Mirror House", category:"gems", area:"Qadsiya", lat:29.350, lng:48.000,
+    description:"A private home covered inside and out with mirror mosaics by artist Lidia Al-Qattan. Truly one of a kind.", tip:"Visits are by appointment only.",
+    name_ar:"بيت المرايا", area_ar:"القادسية", description_ar:"منزل خاص مغطى من الداخل والخارج بفسيفساء المرايا من إبداع الفنانة ليديا القطان. مكان فريد من نوعه.", tip_ar:"الزيارة بموعد مسبق فقط." },
+  { name:"Al Qurain Martyrs Museum", category:"gems", area:"Qurain", lat:29.200, lng:48.070,
+    description:"A house preserved from a 1991 battle during the liberation of Kuwait, with the marks of the fighting still visible.", tip:"A moving visit; check opening days first.",
+    name_ar:"متحف شهداء القرين", area_ar:"القرين", description_ar:"بيت محفوظ من معركة عام 1991 خلال تحرير الكويت، ولا تزال آثار القتال ظاهرة عليه.", tip_ar:"زيارة مؤثرة، تحقق من أيام العمل أولاً." },
+  { name:"Jahra Pool Nature Reserve", category:"gems", area:"Jahra", lat:29.360, lng:47.690,
+    description:"A wetland reserve where migratory birds stop on their journeys. A favourite with birdwatchers.", tip:"Winter and spring are best for birds.",
+    name_ar:"محمية الجهراء الطبيعية", area_ar:"الجهراء", description_ar:"محمية أراضٍ رطبة تتوقف فيها الطيور المهاجرة أثناء رحلاتها، ومحبوبة لدى هواة مراقبة الطيور.", tip_ar:"الشتاء والربيع أفضل وقت لمشاهدة الطيور." },
+  { name:"Kubbar Island", category:"gems", area:"Off the southern coast (boat)", lat:29.070, lng:48.490,
+    description:"A tiny coral island with clear water, popular for snorkelling and boat trips.", tip:"Go with a licensed boat trip operator.",
+    name_ar:"جزيرة كبر", area_ar:"قبالة الساحل الجنوبي (بالقارب)", description_ar:"جزيرة مرجانية صغيرة بمياه صافية، مشهورة بالغطس السطحي ورحلات القوارب.", tip_ar:"اذهب مع مشغّل رحلات بحرية مرخّص." },
+  { name:"Wafra Farms", category:"gems", area:"Al Wafra (south)", lat:28.600, lng:47.950,
+    description:"Farmland in the south where many families go for weekend farm stays, fresh produce and open air.", tip:"Perfect for a cooler-season day out.",
+    name_ar:"مزارع الوفرة", area_ar:"الوفرة (الجنوب)", description_ar:"أراضٍ زراعية في الجنوب تقصدها عائلات كثيرة لقضاء عطلة نهاية الأسبوع والاستمتاع بالمنتجات الطازجة والهواء الطلق.", tip_ar:"مثالية ليوم خارجي في الموسم البارد." },
+
+  // Museums & culture
+  { name:"Sheikh Abdullah Al Salem Cultural Centre", category:"culture", area:"Kuwait City", lat:29.381, lng:48.004,
+    description:"One of the world's largest museum complexes, with natural history, science, space and Arabic Islamic science museums.", tip:"Allow at least half a day. Great for kids.",
+    name_ar:"مركز الشيخ عبدالله السالم الثقافي", area_ar:"مدينة الكويت", description_ar:"من أكبر مجمعات المتاحف في العالم، يضم متاحف للتاريخ الطبيعي والعلوم والفضاء والعلوم العربية الإسلامية.", tip_ar:"خصّص نصف يوم على الأقل. رائع للأطفال." },
+  { name:"Sheikh Jaber Al-Ahmad Cultural Centre", category:"culture", area:"Kuwait City", lat:29.374, lng:47.971,
+    description:"Kuwait's opera house and arts centre, hosting concerts, plays and performances in a stunning building.", tip:"Check the events calendar for shows.",
+    name_ar:"مركز الشيخ جابر الأحمد الثقافي", area_ar:"مدينة الكويت", description_ar:"دار الأوبرا ومركز الفنون في الكويت، يستضيف حفلات ومسرحيات وعروضاً في مبنى مذهل.", tip_ar:"راجع جدول الفعاليات لمعرفة العروض." },
+  { name:"The Scientific Center", category:"culture", area:"Salmiya", lat:29.342, lng:48.082,
+    description:"A waterfront centre with a large aquarium, an IMAX cinema and a hands-on discovery area for children.", tip:"The aquarium is the highlight.",
+    name_ar:"المركز العلمي", area_ar:"السالمية", description_ar:"مركز على الواجهة البحرية فيه حوض أحياء مائية كبير وسينما آيماكس ومنطقة استكشاف تفاعلية للأطفال.", tip_ar:"حوض الأحياء المائية هو أبرز ما فيه." },
+  { name:"Kuwait National Museum", category:"culture", area:"Kuwait City", lat:29.383, lng:47.990,
+    description:"Exhibits on Kuwait's history, archaeology and heritage, including Failaka finds.", tip:"Nice to combine with Sadu House nearby.",
+    name_ar:"متحف الكويت الوطني", area_ar:"مدينة الكويت", description_ar:"معروضات عن تاريخ الكويت وآثارها وتراثها، ومنها مكتشفات فيلكا.", tip_ar:"يمكن الجمع بينه وبين بيت السدو القريب." },
+  { name:"Tareq Rajab Museum", category:"culture", area:"Jabriya", lat:29.328, lng:48.038,
+    description:"A private museum with a beautiful collection of Islamic art, calligraphy, jewellery and costumes.", tip:"A quiet, lesser-known treasure.",
+    name_ar:"متحف طارق رجب", area_ar:"الجابرية", description_ar:"متحف خاص يضم مجموعة جميلة من الفنون الإسلامية والخط العربي والمجوهرات والأزياء.", tip_ar:"كنز هادئ وأقل شهرة." },
+  { name:"Bait Al-Othman Museum", category:"culture", area:"Hawalli", lat:29.341, lng:48.031,
+    description:"A heritage complex showing traditional Kuwaiti life, old homes, crafts and the story of the country.", tip:"Good for learning about old Kuwait.",
+    name_ar:"متحف بيت العثمان", area_ar:"حولي", description_ar:"مجمع تراثي يعرض الحياة الكويتية التقليدية والبيوت القديمة والحرف وقصة البلاد.", tip_ar:"مناسب للتعرف على الكويت القديمة." },
+
+  // Hotels
+  { name:"Four Seasons Hotel Kuwait at Burj Alshaya", category:"hotels", area:"Sharq", lat:29.379, lng:47.996,
+    description:"A luxury hotel in the city centre with skyline views, fine dining and a spa.", tip:"Close to the corniche and Souq Sharq.",
+    name_ar:"فندق فورسيزونز الكويت في برج الشايع", area_ar:"شرق", description_ar:"فندق فاخر وسط المدينة بإطلالات على الأفق ومطاعم راقية ومنتجع صحي.", tip_ar:"قريب من الكورنيش وسوق شرق." },
+  { name:"Waldorf Astoria Kuwait", category:"hotels", area:"Al Rai (by The Avenues)", lat:29.302, lng:47.933,
+    description:"A luxury hotel connected to The Avenues, known for its art deco interiors and dining.", tip:"Ideal if shopping is part of your plan.",
+    name_ar:"والدورف أستوريا الكويت", area_ar:"الري (بجانب الأفنيوز)", description_ar:"فندق فاخر متصل بالأفنيوز، يشتهر بتصاميمه الداخلية على طراز آرت ديكو ومطاعمه.", tip_ar:"مثالي إذا كان التسوق ضمن خطتك." },
+  { name:"JW Marriott Kuwait City", category:"hotels", area:"Kuwait City", lat:29.372, lng:47.975,
+    description:"A well-known hotel in the city centre, close to Souq Al Mubarakiya and the Grand Mosque.", tip:"Walking distance to the old souq.",
+    name_ar:"جي دبليو ماريوت مدينة الكويت", area_ar:"مدينة الكويت", description_ar:"فندق معروف وسط المدينة، قريب من سوق المباركية والمسجد الكبير.", tip_ar:"على مسافة مشي من السوق القديم." },
+  { name:"Jumeirah Messilah Beach Hotel", category:"hotels", area:"Messila", lat:29.270, lng:48.095,
+    description:"A beach resort with private beach, pools and a spa, south of the city.", tip:"Great for a weekend staycation.",
+    name_ar:"فندق جميرا شاطئ المسيلة", area_ar:"المسيلة", description_ar:"منتجع شاطئي بشاطئ خاص ومسابح ومنتجع صحي، جنوب المدينة.", tip_ar:"رائع لإقامة في عطلة نهاية الأسبوع." },
+  { name:"The Regency Kuwait", category:"hotels", area:"Salmiya / Bida'a", lat:29.320, lng:48.090,
+    description:"A seafront hotel on Gulf Road with pools, gardens and restaurants.", tip:"Lovely sea views.",
+    name_ar:"فندق ريجنسي الكويت", area_ar:"السالمية / البدع", description_ar:"فندق على البحر في شارع الخليج فيه مسابح وحدائق ومطاعم.", tip_ar:"إطلالات بحرية جميلة." },
+  { name:"Sheraton Kuwait, a Luxury Collection Hotel", category:"hotels", area:"Kuwait City", lat:29.365, lng:47.978,
+    description:"A long-established landmark hotel in the city centre.", tip:"Central for business and sightseeing.",
+    name_ar:"فندق شيراتون الكويت", area_ar:"مدينة الكويت", description_ar:"فندق عريق ومعلم معروف وسط المدينة.", tip_ar:"موقع مركزي للأعمال والسياحة." },
+  { name:"Residence Inn Kuwait City", category:"hotels", area:"Kuwait City (waterfront)", lat:29.386, lng:48.000,
+    description:"Apartment-style rooms near the corniche, good for longer stays.", tip:"Handy for families and long visits.",
+    name_ar:"ريزيدنس إن مدينة الكويت", area_ar:"مدينة الكويت (الواجهة البحرية)", description_ar:"غرف على طراز الشقق قرب الكورنيش، مناسبة للإقامات الطويلة.", tip_ar:"مناسب للعائلات والزيارات الطويلة." }
+];
+
+/* ---------- state ---------- */
+let currentCat = "all";
+let view = "all";        // all | ride | fav
+let nearOn = false;
+let userPos = null;      // {lat,lng}
+let lang = "en";
+let favs = [];
+try { favs = JSON.parse(localStorage.getItem("dk_favs") || "[]"); } catch(e) {}
+try { lang = localStorage.getItem("dk_lang") === "ar" ? "ar" : "en"; } catch(e) {}
+
+const $ = id => document.getElementById(id);
+const t = k => T[lang][k];
+const catOf = id => CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const L = (p, f) => (lang === "ar" && p[f + "_ar"]) ? p[f + "_ar"] : p[f];
+const hasPos = p => typeof p.lat === "number" && typeof p.lng === "number" && !isNaN(p.lat) && !isNaN(p.lng);
+
+function km(a, b) {
+  const R = 6371, rad = x => x * Math.PI / 180;
+  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat/2)**2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function fmtKm(d) { return (d < 10 ? d.toFixed(1) : Math.round(d)) + " " + t("away"); }
+
+function mapsLink(p) {
+  const q = hasPos(p) && !/several|عدة/i.test(p.area || "")
+    ? p.name + ", " + (p.area || "") + ", Kuwait"
+    : p.name + ", Kuwait";
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+}
+
+/* ---------- language ---------- */
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = t("title");
+  document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = t(el.dataset.t));
+  $("q").placeholder = t("search");
+  $("langBtn").textContent = lang === "ar" ? "English" : "عربي";
+  updateNearBtn();
+  renderChips(); render(); renderRides();
+}
+$("langBtn").onclick = () => {
+  lang = lang === "ar" ? "en" : "ar";
+  try { localStorage.setItem("dk_lang", lang); } catch(e) {}
+  applyLang();
+};
+
+/* ---------- near me ---------- */
+function updateNearBtn() {
+  $("nearBtn").textContent = nearOn ? t("nearOn") : t("near");
+  $("nearBtn").classList.toggle("active", nearOn);
+  if (nearOn && userPos) $("nearMsg").textContent = t("nearHint");
+}
+$("nearBtn").onclick = () => {
+  if (nearOn) { nearOn = false; $("nearMsg").textContent = ""; updateNearBtn(); render(); return; }
+  if (!navigator.geolocation) { $("nearMsg").textContent = t("locErr"); return; }
+  $("nearMsg").textContent = t("locating");
+  navigator.geolocation.getCurrentPosition(pos => {
+    userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    nearOn = true; updateNearBtn(); render();
+  }, () => { $("nearMsg").textContent = t("locErr"); },
+  { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+};
+
+/* ---------- explore list ---------- */
+function renderChips() {
+  $("chips").innerHTML = CATEGORIES.map(c =>
+    `<button class="chip ${c.id === currentCat ? "active" : ""}" data-cat="${c.id}">${c.emoji} ${esc(c[lang])}</button>`
+  ).join("");
+  document.querySelectorAll(".chip").forEach(b => b.onclick = () => { currentCat = b.dataset.cat; renderChips(); render(); });
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  let items = PLACES.filter(p => {
+    if (view === "fav" && !favs.includes(p.name)) return false;
+    if (currentCat !== "all" && p.category !== currentCat) return false;
+    if (q) {
+      const c = catOf(p.category);
+      const hay = [p.name, p.area, p.description, p.name_ar, p.area_ar, p.description_ar, c.en, c.ar].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (nearOn && userPos) {
+    items = items.map(p => ({ p, d: hasPos(p) ? km(userPos, p) : Infinity }))
+                 .sort((a, b) => a.d - b.d).map(x => x.p);
+  }
+
+  const n = items.length;
+  $("count").textContent = n + " " + (n === 1 ? t("place") : t("places")) + (view === "fav" ? " " + t("saved") : "");
+
+  if (!n) {
+    $("list").innerHTML = `<div class="empty">${view === "fav" ? t("emptySaved") : t("emptySearch")}</div>`;
+    return;
+  }
+
+  $("list").innerHTML = items.map((p, i) => {
+    const c = catOf(p.category);
+    const isFav = favs.includes(p.name);
+    const dist = (nearOn && userPos && hasPos(p)) ? `<div class="dist">${fmtKm(km(userPos, p))}</div>` : "";
+    const tip = L(p, "tip");
+    return `<div class="card">
+      <button class="fav" data-i="${PLACES.indexOf(p)}" aria-label="Save">${isFav ? "❤️" : "🤍"}</button>
+      <div class="top">
+        <div class="emoji">${c.emoji}</div>
+        <div><h3>${esc(L(p, "name"))}</h3><div class="meta">${esc(c[lang])} · ${esc(L(p, "area"))}</div>${dist}</div>
+      </div>
+      <p class="desc">${esc(L(p, "description"))}</p>
+      ${tip ? `<div class="tip">💡 ${esc(tip)}</div>` : ""}
+      <div class="actions">
+        <a class="btn primary" href="${mapsLink(p)}" target="_blank" rel="noopener">${t("directions")}</a>
+        <button class="btn ghost share" data-i="${PLACES.indexOf(p)}">${t("share")}</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.querySelectorAll(".fav").forEach(b => b.onclick = () => toggleFav(PLACES[+b.dataset.i]));
+  document.querySelectorAll(".share").forEach(b => b.onclick = () => sharePlace(PLACES[+b.dataset.i]));
+}
+
+function toggleFav(p) {
+  if (!p) return;
+  favs = favs.includes(p.name) ? favs.filter(n => n !== p.name) : [...favs, p.name];
+  try { localStorage.setItem("dk_favs", JSON.stringify(favs)); } catch(e) {}
+  render();
+}
+
+function sharePlace(p) {
+  if (!p) return;
+  const text = `${L(p, "name")} (${L(p, "area")}) – ${L(p, "description")}\n${mapsLink(p)}\n\n${t("foundOn")}`;
+  if (navigator.share) navigator.share({ title: L(p, "name"), text }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(t("copied"))).catch(() => {});
+}
+
+function toast(msg) {
+  const d = document.createElement("div");
+  d.textContent = msg;
+  d.style.cssText = "position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1f2a2c;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9";
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1800);
+}
+
+/* ---------- get around ---------- */
+function renderRides() {
+  $("rides").innerHTML =
+    `<div class="section-title">${t("rideTitle")}</div><p class="section-sub">${t("rideSub")}</p>` +
+    RIDES.map(r => `<div class="card">
+      <div class="top"><div class="emoji">${r.emoji}</div>
+        <div><h3>${esc(lang === "ar" ? r.name_ar : r.name)}</h3>${lang === "ar" ? `<div class="meta">${esc(r.name)}</div>` : ""}</div></div>
+      <p class="desc">${esc(lang === "ar" ? r.desc_ar : r.desc)}</p>
+      ${r.link ? `<div class="actions"><a class="btn primary" href="${r.link}" target="_blank" rel="noopener">${t("openApp")}</a></div>` : ""}
+    </div>`).join("") +
+    `<div class="section-title">${t("rideTipsTitle")}</div>
+     <div class="card tips-card"><ul>${RIDE_TIPS[lang].map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+}
+
+/* ---------- views ---------- */
+function setView(v) {
+  view = v;
+  $("navAll").classList.toggle("active", v === "all");
+  $("navRide").classList.toggle("active", v === "ride");
+  $("navFav").classList.toggle("active", v === "fav");
+  $("exploreView").classList.toggle("hide", v === "ride");
+  $("rideView").classList.toggle("hide", v !== "ride");
+  $("searchBox").classList.toggle("hide", v === "ride");
+  if (v !== "ride") render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("navAll").onclick = () => setView("all");
+$("navRide").onclick = () => setView("ride");
+$("navFav").onclick = () => setView("fav");
+$("q").addEventListener("input", render);
+
+/* ---------- Google Sheet loader (only if a link is set) ---------- */
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", inQ = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQ) {
+      if (ch === '"' && text[i+1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cell += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (ch !== "\r") cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+async function loadSheet() {
+  if (!SHEET_CSV_URL) return;
+  try {
+    const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+    if (!res.ok) return;
+    const rows = parseCSV(await res.text());
+    const head = rows.shift().map(h => h.trim().toLowerCase());
+    const get = (r, k) => { const i = head.indexOf(k); return i < 0 ? "" : (r[i] || "").trim(); };
+    const labelToId = {};
+    CATEGORIES.forEach(c => { labelToId[c.en.toLowerCase()] = c.id; labelToId[c.ar] = c.id; labelToId[c.id] = c.id; });
+    const num = v => { const n = parseFloat(v); return isNaN(n) ? undefined : n; };
+    const fromSheet = rows.filter(r => get(r, "name")).map(r => ({
+      name: get(r, "name"),
+      category: labelToId[get(r, "category").toLowerCase()] || labelToId[get(r, "category")] || "gems",
+      area: get(r, "area"), description: get(r, "description"), tip: get(r, "tip"),
+      lat: num(get(r, "lat")), lng: num(get(r, "lng")),
+      name_ar: get(r, "name_ar"), area_ar: get(r, "area_ar"),
+      description_ar: get(r, "description_ar"), tip_ar: get(r, "tip_ar")
+    }));
+    if (fromSheet.length) { PLACES = fromSheet; render(); }
+  } catch (e) { /* keep built-in list */ }
+}
+
+/* ---------- install prompt ---------- */
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); deferredPrompt = e; $("installBar").style.display = "flex";
+});
+$("installBtn").onclick = async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt(); await deferredPrompt.userChoice;
+  deferredPrompt = null; $("installBar").style.display = "none";
+};
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+
+applyLang();
+loadSheet();
+</script>
+</body>
+</html>
