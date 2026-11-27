@@ -64,6 +64,37 @@
   #installBar p{flex:1;font-size:14px}
   #installBar button{background:var(--gold);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700}
   .hide{display:none !important}
+  .card.tap{cursor:pointer}
+  .thumb{width:100%;height:160px;object-fit:cover;border-radius:12px;margin-top:12px;display:block;background:var(--sand-2)}
+  #detail{position:fixed;inset:0;background:var(--sand);z-index:20;overflow-y:auto;padding-bottom:30px}
+  .d-hero{position:relative;background:linear-gradient(160deg,var(--teal),var(--teal-dark));min-height:200px}
+  .gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .gallery::-webkit-scrollbar{display:none}
+  .gallery img{flex:0 0 100%;width:100%;height:280px;object-fit:cover;scroll-snap-align:start}
+  .d-noimg{height:200px;display:flex;align-items:center;justify-content:center;font-size:72px}
+  .d-count{position:absolute;bottom:12px;inset-inline-end:12px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:4px 9px;border-radius:999px}
+  .d-back,.d-fav{position:absolute;top:calc(14px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.92);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .d-back{inset-inline-start:14px}
+  .d-fav{inset-inline-end:14px}
+  [dir=rtl] .d-back{transform:scaleX(-1)}
+  .d-body{padding:18px}
+  .d-body h2{font-size:24px;line-height:1.25}
+  .d-info{background:#fff;border-radius:14px;margin-top:14px;overflow:hidden}
+  .d-info a,.d-info div{display:flex;gap:10px;padding:12px 14px;font-size:14.5px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--sand)}
+  .d-info :last-child{border-bottom:none}
+  .btn.wiyak{width:100%;margin-top:10px;background:var(--gold);color:#fff;font-size:15px;padding:12px}
+  .suggest{display:block;width:calc(100% - 8px);margin:14px 4px 4px;padding:12px;border:2px dashed var(--teal);border-radius:14px;background:none;color:var(--teal);font-weight:700;font-size:14.5px;cursor:pointer;text-align:center;text-decoration:none}
+  #askView main{padding-bottom:150px}
+  .msg{max-width:85%;padding:10px 13px;border-radius:16px;margin:8px 0;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+  .msg.me{background:var(--teal);color:#fff;margin-inline-start:auto;border-end-end-radius:4px}
+  .msg.bot{background:#fff;color:var(--ink);border-end-start-radius:4px;box-shadow:0 1px 6px rgba(14,92,99,.07)}
+  .ask-ideas{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .ask-ideas button{border:1px solid var(--sand-2);background:#fff;border-radius:999px;padding:8px 12px;font-size:13.5px;cursor:pointer;color:var(--ink);font-family:inherit}
+  .ask-bar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:10px 12px;background:var(--sand);z-index:4}
+  .ask-bar input{flex:1;padding:12px 14px;border-radius:14px;border:1px solid var(--sand-2);font-size:16px;font-family:inherit;outline:none}
+  .ask-bar button{background:var(--teal);color:#fff;border:none;border-radius:14px;padding:0 16px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
+  .ask-bar button:disabled{opacity:.5}
+  .d-map{width:100%;height:220px;border:0;border-radius:14px;margin-top:14px;background:var(--sand-2)}
 </style>
 </head>
 <body>
@@ -90,12 +121,25 @@
 
 <div id="rideView" class="hide"><main id="rides"></main></div>
 
+<div id="askView" class="hide">
+  <main>
+    <div class="section-title" data-t="askTitle"></div>
+    <p class="section-sub" data-t="askSub"></p>
+    <div class="ask-ideas" id="askIdeas"></div>
+    <div id="chat"></div>
+  </main>
+  <form class="ask-bar" id="askForm"><input id="askIn" autocomplete="off"><button id="askBtn" type="submit"></button></form>
+</div>
+
+<div id="detail" class="hide"></div>
+
 <p class="note" data-t="note"></p>
 <footer>Created by Iniobong Obot</footer>
 
 <nav>
   <button id="navAll" class="active"><span>🧭</span><b data-t="navExplore"></b></button>
   <button id="navRide"><span>🚕</span><b data-t="navRide"></b></button>
+  <button id="navAsk"><span>💬</span><b data-t="navAsk"></b></button>
   <button id="navFav"><span>❤️</span><b data-t="navSaved"></b></button>
 </nav>
 
@@ -105,9 +149,20 @@
    Paste your published Google Sheet CSV link here so you can
    add or edit places without touching this file.
    Columns: name | category | area | description | tip | lat | lng |
-            name_ar | area_ar | description_ar | tip_ar
+            name_ar | area_ar | description_ar | tip_ar |
+            photos | hours | phone | website
+   photos: file names in the repo's images/ folder or full https links,
+           separated by |   e.g.  kuwait-towers-1.jpg | kuwait-towers-2.jpg
    ============================================================ */
-const SHEET_CSV_URL = "";
+/* Ask tab: paste your Cloudflare Worker link here (e.g. https://discover-kuwait-ask.YOURNAME.workers.dev) */
+const ASK_URL = "";
+/* Suggest a place: paste your Google Form link here */
+const SUGGEST_URL = "";
+/* WIYAK app (Android package + Play Store link) */
+const WIYAK_PKG = "com.wiyak.passenger";
+const WIYAK_PLAY = "https://play.google.com/store/apps/details?id=com.wiyak.passenger";
+
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/18yHKqrxpVQDOeUQORZ9T9MJaJS5MWUVSR3SolZEU118/gviz/tq?tqx=out:csv&headers=1&gid=1182911422";
 
 /* ---------- interface text ---------- */
 const T = {
@@ -123,7 +178,14 @@ const T = {
     emptySaved:"No saved places yet.<br>Tap the 🤍 on any place to save it.", emptySearch:"No places found. Try another search.",
     directions:"📍 Directions", share:"↗ Share", copied:"Copied to clipboard", away:"km away", foundOn:"Found on Discover Kuwait",
     rideTitle:"Ride-hailing apps", rideSub:"Book a car with an app instead of hailing a street taxi. Prices show before you book.",
-    openApp:"Get the app", rideTipsTitle:"Good to know"
+    openApp:"Get the app", rideTipsTitle:"Good to know",
+    photos:"photos", hours:"Hours", call:"Call", website:"Website", viewMore:"View details",
+    wiyak:"Ride there with WIYAK", wiyakCopied:"Destination copied. Paste it in WIYAK",
+    suggest:"➕ Suggest a place we're missing",
+    navAsk:"Ask", askTitle:"Ask about Kuwait", askSub:"Ask anything about places in Kuwait: where to go, what to eat, what to do with kids…",
+    askPh:"Type your question…", askSend:"Send", askThinking:"Thinking…", askErr:"Sorry, I couldn't answer right now. Please try again.",
+    askSoon:"The Ask feature is coming soon.",
+    askIdeas:["Where can I take kids this weekend?","Best places for sunset?","Traditional Kuwaiti food?","A free day out in Kuwait City?"]
   },
   ar: {
     brand:"دليلك إلى", title:"اكتشف الكويت", subtitle:"فنادق، حدائق، مطاعم، شواطئ وجواهر مخفية",
@@ -137,7 +199,14 @@ const T = {
     emptySaved:"لا توجد أماكن محفوظة بعد.<br>اضغط 🤍 على أي مكان لحفظه.", emptySearch:"لم يتم العثور على أماكن. جرّب بحثاً آخر.",
     directions:"📍 الاتجاهات", share:"↗ مشاركة", copied:"تم النسخ", away:"كم", foundOn:"من تطبيق اكتشف الكويت",
     rideTitle:"تطبيقات توصيل الركاب", rideSub:"احجز سيارة عبر تطبيق بدلاً من إيقاف سيارة أجرة في الشارع. يظهر السعر قبل الحجز.",
-    openApp:"حمّل التطبيق", rideTipsTitle:"معلومات مفيدة"
+    openApp:"حمّل التطبيق", rideTipsTitle:"معلومات مفيدة",
+    photos:"صور", hours:"مواعيد العمل", call:"اتصال", website:"الموقع الإلكتروني", viewMore:"عرض التفاصيل",
+    wiyak:"اذهب إلى هناك مع وياك", wiyakCopied:"تم نسخ الوجهة. الصقها في تطبيق وياك",
+    suggest:"➕ اقترح مكاناً غير موجود",
+    navAsk:"اسأل", askTitle:"اسأل عن الكويت", askSub:"اسأل عن أي مكان في الكويت: أين تذهب، ماذا تأكل، ماذا تفعل مع الأطفال…",
+    askPh:"اكتب سؤالك…", askSend:"إرسال", askThinking:"جارٍ التفكير…", askErr:"عذراً، لم أتمكن من الإجابة الآن. حاول مرة أخرى.",
+    askSoon:"ميزة السؤال ستتوفر قريباً.",
+    askIdeas:["أين آخذ الأطفال في عطلة نهاية الأسبوع؟","أفضل أماكن لمشاهدة الغروب؟","أين أجد أكلاً كويتياً تقليدياً؟","يوم مجاني في مدينة الكويت؟"]
   }
 };
 
@@ -150,7 +219,9 @@ const CATEGORIES = [
   { id:"beaches",   en:"Beaches",             ar:"شواطئ",              emoji:"🏖️" },
   { id:"gems",      en:"Hidden Gems",         ar:"جواهر مخفية",        emoji:"💎" },
   { id:"culture",   en:"Museums & Culture",   ar:"متاحف وثقافة",       emoji:"🏛️" },
-  { id:"hotels",    en:"Hotels",              ar:"فنادق",              emoji:"🏨" }
+  { id:"hotels",    en:"Hotels",              ar:"فنادق",              emoji:"🏨" },
+  { id:"family",    en:"Family & Kids",       ar:"العائلة والأطفال",   emoji:"🎡" },
+  { id:"outdoors",  en:"Desert & Outdoors",   ar:"البر والطبيعة",      emoji:"🏜️" }
 ];
 
 /* ---------- ride-hailing apps ---------- */
@@ -349,7 +420,26 @@ let PLACES = [
     name_ar:"فندق شيراتون الكويت", area_ar:"مدينة الكويت", description_ar:"فندق عريق ومعلم معروف وسط المدينة.", tip_ar:"موقع مركزي للأعمال والسياحة." },
   { name:"Residence Inn Kuwait City", category:"hotels", area:"Kuwait City (waterfront)", lat:29.386, lng:48.000,
     description:"Apartment-style rooms near the corniche, good for longer stays.", tip:"Handy for families and long visits.",
-    name_ar:"ريزيدنس إن مدينة الكويت", area_ar:"مدينة الكويت (الواجهة البحرية)", description_ar:"غرف على طراز الشقق قرب الكورنيش، مناسبة للإقامات الطويلة.", tip_ar:"مناسب للعائلات والزيارات الطويلة." }
+    name_ar:"ريزيدنس إن مدينة الكويت", area_ar:"مدينة الكويت (الواجهة البحرية)", description_ar:"غرف على طراز الشقق قرب الكورنيش، مناسبة للإقامات الطويلة.", tip_ar:"مناسب للعائلات والزيارات الطويلة." },
+
+  // Family & kids
+  { name:"Winter Wonderland Kuwait", category:"family", area:"Al-Sha'ab Leisure Park", lat:29.353, lng:48.016,
+    description:"A seasonal outdoor theme park open in the cooler months, with rides, children's areas, live shows, skating and lots of food stalls.", tip:"Book tickets in advance on the Tourism Enterprises Company (TEC) app or website. Weekdays are quieter.",
+    name_ar:"ونتر وندرلاند الكويت", area_ar:"منتزه الشعب الترفيهي", description_ar:"مدينة ملاهٍ موسمية مفتوحة في الأشهر الباردة، فيها ألعاب ومناطق للأطفال وعروض حية وتزلج وأكشاك طعام كثيرة.", tip_ar:"احجز التذاكر مسبقاً عبر تطبيق أو موقع شركة المشروعات السياحية. أيام الأسبوع أهدأ." },
+  { name:"Future Kid", category:"family", area:"Branches in malls across Kuwait",
+    description:"Kuwait's long-running indoor play centres, with games, rides and attractions for children inside many malls.", tip:"Handy for a break during a mall visit, and great on hot days.",
+    name_ar:"فيوتشر كيد", area_ar:"فروع في المجمعات التجارية بأنحاء الكويت", description_ar:"مراكز ألعاب داخلية عريقة في الكويت، فيها ألعاب وأنشطة للأطفال داخل كثير من المجمعات التجارية.", tip_ar:"مناسب لاستراحة أثناء زيارة المجمع، ورائع في الأيام الحارة." },
+  { name:"The Scientific Center Aquarium", category:"family", area:"Salmiya", lat:29.342, lng:48.082,
+    description:"One of the region's biggest aquariums, with sharks, rays and a hands-on discovery area kids love.", tip:"Combine with a walk along the Salmiya waterfront.",
+    name_ar:"حوض الأحياء المائية في المركز العلمي", area_ar:"السالمية", description_ar:"من أكبر أحواض الأحياء المائية في المنطقة، فيه أسماك القرش والراي ومنطقة استكشاف تفاعلية يحبها الأطفال.", tip_ar:"اجمعه مع نزهة على واجهة السالمية البحرية." },
+
+  // Desert & outdoors
+  { name:"Spring Desert Camping (Kashta)", category:"outdoors", area:"Designated sites in Jahra & Ahmadi",
+    description:"Kuwait's favourite winter tradition: families set up desert camps with fires, coffee, camel and horse rides and buggy trips. The season usually runs from mid-November to mid-March.", tip:"Camps need a permit from Kuwait Municipality and must be on approved sites. Many companies rent ready-made camps by the day.",
+    name_ar:"التخييم الربيعي في البر (الكشتة)", area_ar:"مواقع معتمدة في الجهراء والأحمدي", description_ar:"أحب تقاليد الشتاء في الكويت: تقيم العائلات المخيمات في البر مع النار والقهوة وركوب الجمال والخيل ورحلات البقي. يمتد الموسم عادةً من منتصف نوفمبر إلى منتصف مارس.", tip_ar:"تحتاج المخيمات إلى ترخيص من بلدية الكويت وأن تكون في المواقع المعتمدة. تؤجّر شركات كثيرة مخيمات جاهزة باليوم." },
+  { name:"Al Rawdatayn", category:"outdoors", area:"North Kuwait (about 115 km from the city)", lat:29.950, lng:47.680,
+    description:"Open desert in the far north, popular for day trips and picnics when the weather turns cool, especially after the rains.", tip:"Go in a group, bring water and tell someone your plans.",
+    name_ar:"الروضتين", area_ar:"شمال الكويت (نحو 115 كم من المدينة)", description_ar:"بر مفتوح في أقصى الشمال، مقصد شهير للرحلات والنزهات عندما يبرد الجو، خاصة بعد الأمطار.", tip_ar:"اذهب ضمن مجموعة، واحمل الماء، وأخبر أحداً بخطتك." }
 ];
 
 /* ---------- state ---------- */
@@ -368,6 +458,11 @@ const catOf = id => CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
 const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const L = (p, f) => (lang === "ar" && p[f + "_ar"]) ? p[f + "_ar"] : p[f];
 const hasPos = p => typeof p.lat === "number" && typeof p.lng === "number" && !isNaN(p.lat) && !isNaN(p.lng);
+
+const slug = s => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const photosOf = p => String(p.photos || "").split("|").map(x => x.trim()).filter(Boolean)
+  .map(x => /^https?:\/\//i.test(x) ? x : "images/" + x);
+const pageLink = p => location.origin + location.pathname + "#" + slug(p.name);
 
 function km(a, b) {
   const R = 6371, rad = x => x * Math.PI / 180;
@@ -393,7 +488,8 @@ function applyLang() {
   $("q").placeholder = t("search");
   $("langBtn").textContent = lang === "ar" ? "English" : "عربي";
   updateNearBtn();
-  renderChips(); render(); renderRides();
+  renderChips(); render(); renderRides(); renderAsk();
+  if (openName) openPlace(PLACES.find(x => x.name === openName));
 }
 $("langBtn").onclick = () => {
   lang = lang === "ar" ? "en" : "ar";
@@ -448,21 +544,25 @@ function render() {
   $("count").textContent = n + " " + (n === 1 ? t("place") : t("places")) + (view === "fav" ? " " + t("saved") : "");
 
   if (!n) {
-    $("list").innerHTML = `<div class="empty">${view === "fav" ? t("emptySaved") : t("emptySearch")}</div>`;
+    $("list").innerHTML = `<div class="empty">${view === "fav" ? t("emptySaved") : t("emptySearch")}</div>` +
+      ((SUGGEST_URL && view === "all") ? `<a class="suggest" href="${esc(SUGGEST_URL)}" target="_blank" rel="noopener">${t("suggest")}</a>` : "");
     return;
   }
 
+  const sugg = (SUGGEST_URL && view === "all") ? `<a class="suggest" href="${esc(SUGGEST_URL)}" target="_blank" rel="noopener">${t("suggest")}</a>` : "";
   $("list").innerHTML = items.map((p, i) => {
     const c = catOf(p.category);
     const isFav = favs.includes(p.name);
     const dist = (nearOn && userPos && hasPos(p)) ? `<div class="dist">${fmtKm(km(userPos, p))}</div>` : "";
     const tip = L(p, "tip");
-    return `<div class="card">
+    const ph = photosOf(p)[0];
+    return `<div class="card tap" data-open="${PLACES.indexOf(p)}">
       <button class="fav" data-i="${PLACES.indexOf(p)}" aria-label="Save">${isFav ? "❤️" : "🤍"}</button>
       <div class="top">
         <div class="emoji">${c.emoji}</div>
         <div><h3>${esc(L(p, "name"))}</h3><div class="meta">${esc(c[lang])} · ${esc(L(p, "area"))}</div>${dist}</div>
       </div>
+      ${ph ? `<img class="thumb" src="${esc(ph)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
       <p class="desc">${esc(L(p, "description"))}</p>
       ${tip ? `<div class="tip">💡 ${esc(tip)}</div>` : ""}
       <div class="actions">
@@ -470,11 +570,82 @@ function render() {
         <button class="btn ghost share" data-i="${PLACES.indexOf(p)}">${t("share")}</button>
       </div>
     </div>`;
-  }).join("");
+  }).join("") + sugg;
 
-  document.querySelectorAll(".fav").forEach(b => b.onclick = () => toggleFav(PLACES[+b.dataset.i]));
-  document.querySelectorAll(".share").forEach(b => b.onclick = () => sharePlace(PLACES[+b.dataset.i]));
+  document.querySelectorAll(".fav").forEach(b => b.onclick = e => { e.stopPropagation(); toggleFav(PLACES[+b.dataset.i]); });
+  document.querySelectorAll(".share").forEach(b => b.onclick = e => { e.stopPropagation(); sharePlace(PLACES[+b.dataset.i]); });
+  document.querySelectorAll(".card .btn.primary").forEach(a => a.onclick = e => e.stopPropagation());
+  document.querySelectorAll(".card.tap").forEach(c => c.onclick = () => openPlace(PLACES[+c.dataset.open]));
 }
+
+/* ---------- place page ---------- */
+let openName = null, pushedHash = false;
+function openPlace(p) {
+  if (!p) return;
+  if (location.hash !== "#" + slug(p.name)) { pushedHash = true; location.hash = slug(p.name); return; }
+  openName = p.name;
+  const c = catOf(p.category), ph = photosOf(p), isFav = favs.includes(p.name), tip = L(p, "tip");
+  const dist = (userPos && hasPos(p)) ? `<div class="dist">${fmtKm(km(userPos, p))}</div>` : "";
+  const mapQ = hasPos(p) ? p.lat + "," + p.lng : encodeURIComponent(p.name + ", Kuwait");
+  const info = [
+    p.hours ? `<div>🕒 <span><b>${t("hours")}:</b> ${esc(p.hours)}</span></div>` : "",
+    p.phone ? `<a href="tel:${esc(p.phone.replace(/\s/g, ""))}">📞 <span>${t("call")}: <bdi dir="ltr">${esc(p.phone)}</bdi></span></a>` : "",
+    p.website ? `<a href="${esc(/^https?:/i.test(p.website) ? p.website : "https://" + p.website)}" target="_blank" rel="noopener">🌐 <span>${t("website")}</span></a>` : ""
+  ].join("");
+  $("detail").innerHTML = `
+    <div class="d-hero">
+      ${ph.length ? `<div class="gallery" id="gal">${ph.map(u => `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">`).join("")}</div>
+        ${ph.length > 1 ? `<div class="d-count">${ph.length} ${t("photos")}</div>` : ""}`
+        : `<div class="d-noimg">${c.emoji}</div>`}
+      <button class="d-back" id="dBack" aria-label="Back">←</button>
+      <button class="d-fav" id="dFav" aria-label="Save">${isFav ? "❤️" : "🤍"}</button>
+    </div>
+    <div class="d-body">
+      <h2>${esc(L(p, "name"))}</h2>
+      <div class="meta">${c.emoji} ${esc(c[lang])} · ${esc(L(p, "area"))}</div>${dist}
+      <p class="desc">${esc(L(p, "description"))}</p>
+      ${tip ? `<div class="tip">💡 ${esc(tip)}</div>` : ""}
+      ${info ? `<div class="d-info">${info}</div>` : ""}
+      <iframe class="d-map" loading="lazy" src="https://maps.google.com/maps?q=${mapQ}&z=14&output=embed"></iframe>
+      <div class="actions">
+        <a class="btn primary" href="${mapsLink(p)}" target="_blank" rel="noopener">${t("directions")}</a>
+        <button class="btn ghost" id="dShare">${t("share")}</button>
+      </div>
+      <button class="btn wiyak" id="dWiyak">🚘 ${t("wiyak")}</button>
+    </div>`;
+  $("detail").classList.remove("hide");
+  $("detail").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+  $("dBack").onclick = () => { if (pushedHash) { pushedHash = false; history.back(); } else closePlace(true); };
+  $("dFav").onclick = () => { toggleFav(p); $("dFav").textContent = favs.includes(p.name) ? "❤️" : "🤍"; };
+  $("dShare").onclick = () => sharePlace(p);
+  $("dWiyak").onclick = () => rideWiyak(p);
+}
+function rideWiyak(p) {
+  const dest = L(p, "name") + (p.area && !/several|branches|عدة|فروع/i.test(p.area) ? ", " + L(p, "area") : "") + ", Kuwait";
+  const go = () => {
+    if (/android/i.test(navigator.userAgent)) {
+      location.href = "intent://#Intent;package=" + WIYAK_PKG + ";S.browser_fallback_url=" + encodeURIComponent(WIYAK_PLAY) + ";end";
+    } else {
+      window.open(WIYAK_PLAY, "_blank");
+    }
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(dest).then(() => { toast(t("wiyakCopied")); setTimeout(go, 900); }).catch(go);
+  } else go();
+}
+function closePlace(clearHash) {
+  openName = null;
+  $("detail").classList.add("hide");
+  document.body.style.overflow = "";
+  if (clearHash && location.hash) history.replaceState(null, "", location.pathname + location.search);
+}
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const p = h && PLACES.find(x => slug(x.name) === h);
+  if (p) openPlace(p); else closePlace(false);
+}
+window.addEventListener("hashchange", route);
 
 function toggleFav(p) {
   if (!p) return;
@@ -485,7 +656,8 @@ function toggleFav(p) {
 
 function sharePlace(p) {
   if (!p) return;
-  const text = `${L(p, "name")} (${L(p, "area")}) – ${L(p, "description")}\n${mapsLink(p)}\n\n${t("foundOn")}`;
+  const link = /^https?:/.test(location.protocol) && !/claude\.ai|claudeusercontent/.test(location.host) ? pageLink(p) : mapsLink(p);
+  const text = `${L(p, "name")} (${L(p, "area")}) – ${L(p, "description")}\n${link}\n\n${t("foundOn")}`;
   if (navigator.share) navigator.share({ title: L(p, "name"), text }).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(t("copied"))).catch(() => {});
 }
@@ -517,16 +689,56 @@ function setView(v) {
   $("navAll").classList.toggle("active", v === "all");
   $("navRide").classList.toggle("active", v === "ride");
   $("navFav").classList.toggle("active", v === "fav");
-  $("exploreView").classList.toggle("hide", v === "ride");
+  $("navAsk").classList.toggle("active", v === "ask");
+  $("exploreView").classList.toggle("hide", v === "ride" || v === "ask");
   $("rideView").classList.toggle("hide", v !== "ride");
-  $("searchBox").classList.toggle("hide", v === "ride");
-  if (v !== "ride") render();
+  $("askView").classList.toggle("hide", v !== "ask");
+  $("searchBox").classList.toggle("hide", v === "ride" || v === "ask");
+  document.querySelector(".note").classList.toggle("hide", v === "ask");
+  document.querySelector("footer").classList.toggle("hide", v === "ask");
+  if (v === "all" || v === "fav") render();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 $("navAll").onclick = () => setView("all");
 $("navRide").onclick = () => setView("ride");
+$("navAsk").onclick = () => setView("ask");
 $("navFav").onclick = () => setView("fav");
 $("q").addEventListener("input", render);
+
+/* ---------- Ask (AI chat via Cloudflare Worker) ---------- */
+let chat = [];   // {role:"user"|"assistant", content}
+function renderAsk() {
+  $("askIn").placeholder = t("askPh");
+  $("askBtn").textContent = t("askSend");
+  $("askIdeas").innerHTML = chat.length ? "" : T[lang].askIdeas.map(q => `<button type="button">${esc(q)}</button>`).join("");
+  $("askIdeas").querySelectorAll("button").forEach(b => b.onclick = () => ask(b.textContent));
+  $("chat").innerHTML = (ASK_URL ? "" : `<div class="msg bot">${t("askSoon")}</div>`) +
+    chat.map(m => `<div class="msg ${m.role === "user" ? "me" : "bot"}">${esc(m.content)}</div>`).join("");
+}
+async function ask(q) {
+  q = (q || "").trim();
+  if (!q || !ASK_URL) return;
+  chat.push({ role: "user", content: q });
+  $("askIn").value = ""; $("askBtn").disabled = true;
+  renderAsk();
+  const wait = document.createElement("div");
+  wait.className = "msg bot"; wait.textContent = t("askThinking");
+  $("chat").appendChild(wait); wait.scrollIntoView({ behavior: "smooth", block: "end" });
+  let answer;
+  try {
+    const res = await fetch(ASK_URL, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lang, messages: chat.slice(-8) })
+    });
+    const data = await res.json();
+    answer = (data && data.answer) || t("askErr");
+  } catch (e) { answer = t("askErr"); }
+  chat.push({ role: "assistant", content: answer });
+  $("askBtn").disabled = false;
+  renderAsk();
+  const last = $("chat").lastElementChild; if (last) last.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+$("askForm").addEventListener("submit", e => { e.preventDefault(); ask($("askIn").value); });
 
 /* ---------- Google Sheet loader (only if a link is set) ---------- */
 function parseCSV(text) {
@@ -562,9 +774,10 @@ async function loadSheet() {
       area: get(r, "area"), description: get(r, "description"), tip: get(r, "tip"),
       lat: num(get(r, "lat")), lng: num(get(r, "lng")),
       name_ar: get(r, "name_ar"), area_ar: get(r, "area_ar"),
-      description_ar: get(r, "description_ar"), tip_ar: get(r, "tip_ar")
+      description_ar: get(r, "description_ar"), tip_ar: get(r, "tip_ar"),
+      photos: get(r, "photos"), hours: get(r, "hours"), phone: get(r, "phone"), website: get(r, "website")
     }));
-    if (fromSheet.length) { PLACES = fromSheet; render(); }
+    if (fromSheet.length) { PLACES = fromSheet; render(); route(); }
   } catch (e) { /* keep built-in list */ }
 }
 
@@ -583,6 +796,7 @@ if ("serviceWorker" in navigator) {
 }
 
 applyLang();
+route();
 loadSheet();
 </script>
 </body>
