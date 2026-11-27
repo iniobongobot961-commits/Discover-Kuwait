@@ -62,7 +62,10 @@
   .note{font-size:12.5px;color:var(--muted);text-align:center;padding:4px 20px 0}
   #installBar{display:none;margin:12px 14px 0;background:#fff;border-radius:14px;padding:12px 14px;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(14,92,99,.08)}
   #installBar p{flex:1;font-size:14px}
-  #installBar button{background:var(--gold);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700}
+  #installBar button{background:var(--gold);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-family:inherit}
+  #installBar #installClose{background:none;color:var(--muted);padding:6px;font-size:16px}
+  .tips-card ol{padding-inline-start:22px}
+  .tips-card ol li{font-size:15px;line-height:1.6;margin:8px 0;color:#34403f}
   .hide{display:none !important}
   .card.tap{cursor:pointer}
   .thumb{width:100%;height:160px;object-fit:cover;border-radius:12px;margin-top:12px;display:block;background:var(--sand-2)}
@@ -110,7 +113,7 @@
   </div>
 </header>
 
-<div id="installBar"><p data-t="install"></p><button id="installBtn" data-t="installBtn"></button></div>
+<div id="installBar"><p data-t="install"></p><button id="installBtn" data-t="installBtn"></button><button id="installClose" aria-label="Close">✕</button></div>
 
 <div id="exploreView">
   <div class="tools"><button id="nearBtn"></button><span id="nearMsg"></span></div>
@@ -168,7 +171,12 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/18yHKqrxpVQDOeUQOR
 const T = {
   en: {
     brand:"Your guide to", title:"Discover Kuwait", subtitle:"Hotels, parks, food, beaches & hidden gems",
-    search:"Search places or areas…", install:"Install Discover Kuwait on your phone", installBtn:"Install",
+    search:"Search places or areas…", install:"📲 Add Discover Kuwait to your home screen", installBtn:"How?",
+    howTitle:"Add to your home screen",
+    howAndroid:["Open this page in <b>Chrome</b>.","Tap the <b>⋮</b> menu (top right).","Tap <b>Add to Home screen</b>.","If you see a choice, pick <b>Create shortcut</b>, then tap <b>Add</b>.","Open Discover Kuwait from the new icon on your home screen."],
+    howIOS:["Open this page in <b>Safari</b>.","Tap the <b>Share</b> button (square with an arrow).","Tap <b>Add to Home Screen</b>, then <b>Add</b>.","Open Discover Kuwait from the new icon on your home screen."],
+    howNote:"It opens like an app and updates by itself. Places you've opened before still show without internet.",
+    offlineAsk:"You're offline. Ask needs an internet connection.",
     note:"Opening hours, prices and app services change. Please check before you go.",
     navExplore:"Explore", navRide:"Get Around", navSaved:"Saved",
     near:"📍 Near me", nearOn:"📍 Sorted by distance", locating:"Finding your location…",
@@ -189,7 +197,12 @@ const T = {
   },
   ar: {
     brand:"دليلك إلى", title:"اكتشف الكويت", subtitle:"فنادق، حدائق، مطاعم، شواطئ وجواهر مخفية",
-    search:"ابحث عن مكان أو منطقة…", install:"ثبّت تطبيق اكتشف الكويت على هاتفك", installBtn:"تثبيت",
+    search:"ابحث عن مكان أو منطقة…", install:"📲 أضف اكتشف الكويت إلى شاشتك الرئيسية", installBtn:"كيف؟",
+    howTitle:"أضفه إلى الشاشة الرئيسية",
+    howAndroid:["افتح هذه الصفحة في متصفح <b>كروم</b>.","اضغط على قائمة <b>⋮</b> في الأعلى.","اختر <b>إضافة إلى الشاشة الرئيسية</b>.","إذا ظهر خيار، اختر <b>إنشاء اختصار</b> ثم <b>إضافة</b>.","افتح اكتشف الكويت من الأيقونة الجديدة على شاشتك."],
+    howIOS:["افتح هذه الصفحة في متصفح <b>سفاري</b>.","اضغط على زر <b>المشاركة</b> (مربع بسهم).","اختر <b>إضافة إلى الشاشة الرئيسية</b> ثم <b>إضافة</b>.","افتح اكتشف الكويت من الأيقونة الجديدة على شاشتك."],
+    howNote:"يفتح مثل التطبيق ويتحدّث تلقائياً. الأماكن تظهر حتى بدون إنترنت بعد فتحها مرة.",
+    offlineAsk:"أنت غير متصل. ميزة السؤال تحتاج إلى إنترنت.",
     note:"قد تتغير مواعيد العمل والأسعار وخدمات التطبيقات. يُرجى التأكد قبل الذهاب.",
     navExplore:"استكشف", navRide:"التنقل", navSaved:"المحفوظة",
     near:"📍 بالقرب مني", nearOn:"📍 مرتبة حسب المسافة", locating:"جارٍ تحديد موقعك…",
@@ -718,6 +731,7 @@ function renderAsk() {
 async function ask(q) {
   q = (q || "").trim();
   if (!q || !ASK_URL) return;
+  if (!navigator.onLine) { toast(t("offlineAsk")); return; }
   chat.push({ role: "user", content: q });
   $("askIn").value = ""; $("askBtn").disabled = true;
   renderAsk();
@@ -757,12 +771,9 @@ function parseCSV(text) {
   if (cell || row.length) { row.push(cell); rows.push(row); }
   return rows;
 }
-async function loadSheet() {
-  if (!SHEET_CSV_URL) return;
+function applySheet(text) {
   try {
-    const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
-    if (!res.ok) return;
-    const rows = parseCSV(await res.text());
+    const rows = parseCSV(text);
     const head = rows.shift().map(h => h.trim().toLowerCase());
     const get = (r, k) => { const i = head.indexOf(k); return i < 0 ? "" : (r[i] || "").trim(); };
     const labelToId = {};
@@ -777,20 +788,50 @@ async function loadSheet() {
       description_ar: get(r, "description_ar"), tip_ar: get(r, "tip_ar"),
       photos: get(r, "photos"), hours: get(r, "hours"), phone: get(r, "phone"), website: get(r, "website")
     }));
-    if (fromSheet.length) { PLACES = fromSheet; render(); route(); }
-  } catch (e) { /* keep built-in list */ }
+    if (fromSheet.length) { PLACES = fromSheet; render(); route(); return true; }
+  } catch (e) {}
+  return false;
+}
+async function loadSheet() {
+  if (!SHEET_CSV_URL) return;
+  // 1) show the last saved copy straight away (works offline)
+  try { const saved = localStorage.getItem("dk_sheet"); if (saved) applySheet(saved); } catch (e) {}
+  // 2) then fetch the latest version when online
+  try {
+    const res = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+    if (!res.ok) return;
+    const text = await res.text();
+    if (applySheet(text)) { try { localStorage.setItem("dk_sheet", text); } catch (e) {} }
+  } catch (e) { /* offline: keep saved copy or built-in list */ }
 }
 
 /* ---------- install prompt ---------- */
-let deferredPrompt = null;
-window.addEventListener("beforeinstallprompt", e => {
-  e.preventDefault(); deferredPrompt = e; $("installBar").style.display = "flex";
-});
-$("installBtn").onclick = async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt(); await deferredPrompt.userChoice;
-  deferredPrompt = null; $("installBar").style.display = "none";
+/* Show "add to home screen" help instead of Chrome's install prompt
+   (Chrome's install can trigger a Play Protect warning; a shortcut does not). */
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let installHidden = false;
+try { installHidden = localStorage.getItem("dk_install_hide") === "1"; } catch (e) {}
+if (!isStandalone() && !installHidden) $("installBar").style.display = "flex";
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); });
+$("installClose").onclick = () => {
+  $("installBar").style.display = "none";
+  try { localStorage.setItem("dk_install_hide", "1"); } catch (e) {}
 };
+function showInstallHelp() {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const steps = T[lang][ios ? "howIOS" : "howAndroid"];
+  $("detail").innerHTML = `
+    <div class="d-hero"><div class="d-noimg">📲</div>
+      <button class="d-back" id="dBack" aria-label="Back">←</button></div>
+    <div class="d-body">
+      <h2>${t("howTitle")}</h2>
+      <div class="card tips-card"><ol>${steps.map(x => `<li>${x}</li>`).join("")}</ol></div>
+      <p class="section-sub">${t("howNote")}</p>
+    </div>`;
+  $("detail").classList.remove("hide"); document.body.style.overflow = "hidden";
+  $("dBack").onclick = () => closePlace(false);
+}
+$("installBtn").onclick = showInstallHelp;
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
