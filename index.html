@@ -97,6 +97,16 @@
   .ask-bar input{flex:1;padding:12px 14px;border-radius:14px;border:1px solid var(--sand-2);font-size:16px;font-family:inherit;outline:none}
   .ask-bar button{background:var(--teal);color:#fff;border:none;border-radius:14px;padding:0 16px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit}
   .ask-bar button:disabled{opacity:.5}
+  .rec-why{font-size:14.5px;line-height:1.55;margin-top:10px;color:#34403f;font-style:italic}
+  .rec-by{font-size:12.5px;color:var(--muted);margin-top:8px}
+  .form label{display:block;font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--ink)}
+  .form input,.form select,.form textarea{width:100%;padding:12px;border:1px solid var(--sand-2);border-radius:12px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+  .form textarea{min-height:110px;resize:vertical}
+  .form .hp{position:absolute;left:-9999px;opacity:0;height:0}
+  .form-msg{margin-top:12px;font-size:14px;color:var(--teal);font-weight:600}
+  .admin-item{background:#fff;border-radius:14px;padding:12px 14px;margin:8px 0}
+  .admin-item .actions .btn{padding:8px}
+  .btn.danger{background:#fbeaea;color:#b23b3b}
   .d-map{width:100%;height:220px;border:0;border-radius:14px;margin-top:14px;background:var(--sand-2)}
 </style>
 </head>
@@ -160,7 +170,9 @@
 /* Ask tab: paste your Cloudflare Worker link here (e.g. https://discover-kuwait-ask.YOURNAME.workers.dev) */
 const ASK_URL = "https://discover-kuwait-ask.iniobongobot961.workers.dev/";
 /* Suggest a place: paste your Google Form link here */
-const SUGGEST_URL = "";
+const SUGGEST_URL = "";   // (not needed any more: recommendations are built in)
+const RECS_URL = ASK_URL ? ASK_URL.replace(/\/?$/, "/") + "recs" : "";
+const ADMIN_URL = ASK_URL ? ASK_URL.replace(/\/?$/, "/") + "admin" : "";
 /* WIYAK app (Android package + Play Store link) */
 const WIYAK_PKG = "com.wiyak.passenger";
 const WIYAK_PLAY = "https://play.google.com/store/apps/details?id=com.wiyak.passenger";
@@ -190,6 +202,15 @@ const T = {
     photos:"photos", hours:"Hours", call:"Call", website:"Website", viewMore:"View details",
     wiyak:"Ride there with WIYAK", wiyakCopied:"Destination copied. Paste it in WIYAK",
     suggest:"➕ Suggest a place we're missing",
+    recAdd:"➕ Recommend a place", recIntro:"Places recommended by people using Discover Kuwait. Every recommendation is checked before it appears.",
+    recBy:"Recommended by", recAnon:"a Discover Kuwait user", recNone:"No recommendations yet. Be the first!",
+    recFormTitle:"Recommend a place", recName:"Place name", recArea:"Area (e.g. Salmiya)", recCat:"Type of place",
+    recWhy:"Why do you recommend it?", recWhyPh:"What's special, what to try, best time to go…", recYou:"Your first name (optional)",
+    recSend:"Send recommendation", recSending:"Sending…", recThanks:"Thank you! Your recommendation will appear after it's reviewed.",
+    recShort:"Please add the place name and a few words about why.", recSlow:"You've sent a few already. Please try again later.",
+    recFail:"Couldn't send right now. Check your internet and try again.",
+    adminTitle:"Owner: review recommendations", adminKey:"Enter your owner key", adminPending:"Waiting for approval", adminApproved:"Approved",
+    approve:"Approve", del:"Delete", remove:"Remove", adminEmpty:"Nothing here.", adminWrong:"Wrong key.",
     navAsk:"Ask", askTitle:"Ask about Kuwait", askSub:"Ask anything about places in Kuwait: where to go, what to eat, what to do with kids…",
     askPh:"Type your question…", askSend:"Send", askThinking:"Thinking…", askErr:"Sorry, I couldn't answer right now. Please try again.",
     askSoon:"The Ask feature is coming soon.",
@@ -216,6 +237,15 @@ const T = {
     photos:"صور", hours:"مواعيد العمل", call:"اتصال", website:"الموقع الإلكتروني", viewMore:"عرض التفاصيل",
     wiyak:"اذهب إلى هناك مع وياك", wiyakCopied:"تم نسخ الوجهة. الصقها في تطبيق وياك",
     suggest:"➕ اقترح مكاناً غير موجود",
+    recAdd:"➕ أوصِ بمكان", recIntro:"أماكن أوصى بها مستخدمو اكتشف الكويت. تتم مراجعة كل توصية قبل نشرها.",
+    recBy:"أوصى به", recAnon:"أحد مستخدمي اكتشف الكويت", recNone:"لا توجد توصيات بعد. كن أول من يوصي!",
+    recFormTitle:"أوصِ بمكان", recName:"اسم المكان", recArea:"المنطقة (مثل السالمية)", recCat:"نوع المكان",
+    recWhy:"لماذا توصي به؟", recWhyPh:"ما المميز فيه، ماذا تجرّب، أفضل وقت للزيارة…", recYou:"اسمك الأول (اختياري)",
+    recSend:"إرسال التوصية", recSending:"جارٍ الإرسال…", recThanks:"شكراً لك! ستظهر توصيتك بعد مراجعتها.",
+    recShort:"يرجى كتابة اسم المكان وبضع كلمات عن سبب التوصية.", recSlow:"لقد أرسلت عدة توصيات. حاول لاحقاً.",
+    recFail:"تعذّر الإرسال الآن. تحقق من الإنترنت وحاول مجدداً.",
+    adminTitle:"المالك: مراجعة التوصيات", adminKey:"أدخل مفتاح المالك", adminPending:"بانتظار الموافقة", adminApproved:"تمت الموافقة",
+    approve:"موافقة", del:"حذف", remove:"إزالة", adminEmpty:"لا يوجد شيء هنا.", adminWrong:"المفتاح غير صحيح.",
     navAsk:"اسأل", askTitle:"اسأل عن الكويت", askSub:"اسأل عن أي مكان في الكويت: أين تذهب، ماذا تأكل، ماذا تفعل مع الأطفال…",
     askPh:"اكتب سؤالك…", askSend:"إرسال", askThinking:"جارٍ التفكير…", askErr:"عذراً، لم أتمكن من الإجابة الآن. حاول مرة أخرى.",
     askSoon:"ميزة السؤال ستتوفر قريباً.",
@@ -234,7 +264,8 @@ const CATEGORIES = [
   { id:"culture",   en:"Museums & Culture",   ar:"متاحف وثقافة",       emoji:"🏛️" },
   { id:"hotels",    en:"Hotels",              ar:"فنادق",              emoji:"🏨" },
   { id:"family",    en:"Family & Kids",       ar:"العائلة والأطفال",   emoji:"🎡" },
-  { id:"outdoors",  en:"Desert & Outdoors",   ar:"البر والطبيعة",      emoji:"🏜️" }
+  { id:"outdoors",  en:"Desert & Outdoors",   ar:"البر والطبيعة",      emoji:"🏜️" },
+  { id:"recs",      en:"Users' Recommendations", ar:"توصيات المستخدمين", emoji:"👥" }
 ];
 
 /* ---------- ride-hailing apps ---------- */
@@ -537,6 +568,7 @@ function renderChips() {
 
 function render() {
   const q = $("q").value.trim().toLowerCase();
+  if (currentCat === "recs" && view === "all") { renderRecs(q); return; }
   let items = PLACES.filter(p => {
     if (view === "fav" && !favs.includes(p.name)) return false;
     if (currentCat !== "all" && p.category !== currentCat) return false;
@@ -558,11 +590,11 @@ function render() {
 
   if (!n) {
     $("list").innerHTML = `<div class="empty">${view === "fav" ? t("emptySaved") : t("emptySearch")}</div>` +
-      ((SUGGEST_URL && view === "all") ? `<a class="suggest" href="${esc(SUGGEST_URL)}" target="_blank" rel="noopener">${t("suggest")}</a>` : "");
+      ((RECS_URL && view === "all") ? `<button class="suggest" onclick="openRecForm()">${t("recAdd")}</button>` : "");
     return;
   }
 
-  const sugg = (SUGGEST_URL && view === "all") ? `<a class="suggest" href="${esc(SUGGEST_URL)}" target="_blank" rel="noopener">${t("suggest")}</a>` : "";
+  const sugg = (RECS_URL && view === "all") ? `<button class="suggest" onclick="openRecForm()">${t("recAdd")}</button>` : "";
   $("list").innerHTML = items.map((p, i) => {
     const c = catOf(p.category);
     const isFav = favs.includes(p.name);
@@ -718,6 +750,132 @@ $("navAsk").onclick = () => setView("ask");
 $("navFav").onclick = () => setView("fav");
 $("q").addEventListener("input", render);
 
+/* ---------- Users' recommendations ---------- */
+let RECS = [];
+try { RECS = JSON.parse(localStorage.getItem("dk_recs") || "[]"); } catch (e) {}
+async function loadRecs() {
+  if (!RECS_URL) return;
+  try {
+    const res = await fetch(RECS_URL, { cache: "no-store" });
+    const data = await res.json();
+    if (Array.isArray(data.items)) {
+      RECS = data.items;
+      try { localStorage.setItem("dk_recs", JSON.stringify(RECS)); } catch (e) {}
+      if (currentCat === "recs") render();
+    }
+  } catch (e) { /* offline: keep saved copy */ }
+}
+const recMaps = r => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(r.name + ", " + (r.area || "") + ", Kuwait");
+function renderRecs(q) {
+  const items = RECS.filter(r => !q || [r.name, r.area, r.why, r.by].join(" ").toLowerCase().includes(q));
+  $("count").textContent = items.length + " " + (items.length === 1 ? t("place") : t("places"));
+  $("list").innerHTML =
+    `<p class="section-sub" style="margin:4px 4px 0">${t("recIntro")}</p>
+     <button class="suggest" onclick="openRecForm()">${t("recAdd")}</button>` +
+    (items.length ? items.map((r, i) => {
+      const c = catOf(r.category);
+      return `<div class="card">
+        <div class="top"><div class="emoji">${c.emoji}</div>
+          <div><h3>${esc(r.name)}</h3><div class="meta">${esc(c[lang])}${r.area ? " · " + esc(r.area) : ""}</div></div></div>
+        <p class="rec-why">“${esc(r.why)}”</p>
+        <div class="rec-by">👤 ${t("recBy")} ${esc(r.by || t("recAnon"))}${r.date ? " · " + esc(r.date) : ""}</div>
+        <div class="actions">
+          <a class="btn primary" href="${recMaps(r)}" target="_blank" rel="noopener">${t("directions")}</a>
+          <button class="btn ghost" onclick="rideWiyak({name:RECS[${RECS.indexOf(r)}].name, area:RECS[${RECS.indexOf(r)}].area})">🚘 WIYAK</button>
+        </div>
+      </div>`;
+    }).join("") : `<div class="empty">${t("recNone")}</div>`);
+}
+
+function openOverlay(html) {
+  $("detail").innerHTML = html;
+  $("detail").classList.remove("hide"); $("detail").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+  const back = $("dBack"); if (back) back.onclick = () => closePlace(false);
+}
+function openRecForm() {
+  const opts = CATEGORIES.filter(c => c.id !== "all" && c.id !== "recs")
+    .map(c => `<option value="${c.id}">${c.emoji} ${esc(c[lang])}</option>`).join("");
+  openOverlay(`
+    <div class="d-hero"><div class="d-noimg">👥</div><button class="d-back" id="dBack" aria-label="Back">←</button></div>
+    <form class="d-body form" id="recForm">
+      <h2>${t("recFormTitle")}</h2>
+      <label>${t("recName")}</label><input name="name" maxlength="80" required>
+      <label>${t("recArea")}</label><input name="area" maxlength="80">
+      <label>${t("recCat")}</label><select name="category">${opts}</select>
+      <label>${t("recWhy")}</label><textarea name="why" maxlength="400" placeholder="${t("recWhyPh")}" required></textarea>
+      <label>${t("recYou")}</label><input name="by" maxlength="30">
+      <input class="hp" name="website" tabindex="-1" autocomplete="off">
+      <button class="btn primary" style="width:100%;margin-top:18px" type="submit">${t("recSend")}</button>
+      <div class="form-msg" id="recMsg"></div>
+    </form>`);
+  $("recForm").onsubmit = async e => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target).entries());
+    if ((f.name || "").trim().length < 2 || (f.why || "").trim().length < 10) { $("recMsg").textContent = t("recShort"); return; }
+    const btn = e.target.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = t("recSending");
+    try {
+      const res = await fetch(RECS_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, lang }) });
+      const data = await res.json().catch(() => ({}));
+      if (data.ok) {
+        e.target.innerHTML = `<h2>🎉</h2><p class="desc">${t("recThanks")}</p>`;
+        return;
+      }
+      $("recMsg").textContent = data.error === "slow_down" ? t("recSlow") : data.error === "too_short" ? t("recShort") : t("recFail");
+    } catch (err) { $("recMsg").textContent = t("recFail"); }
+    btn.disabled = false; btn.textContent = t("recSend");
+  };
+}
+
+/* ---------- owner review (tap the title 5 times) ---------- */
+let titleTaps = 0, tapTimer = null;
+document.querySelector("h1").addEventListener("click", () => {
+  titleTaps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => titleTaps = 0, 1500);
+  if (titleTaps >= 5) { titleTaps = 0; openAdmin(); }
+});
+async function adminCall(body) {
+  const res = await fetch(ADMIN_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return res.json();
+}
+async function openAdmin() {
+  if (!ADMIN_URL) return;
+  let key = "";
+  try { key = localStorage.getItem("dk_admin") || ""; } catch (e) {}
+  if (!key) { key = (window.prompt(t("adminKey")) || "").trim(); if (!key) return; }
+  let data;
+  try { data = await adminCall({ key, action: "list" }); } catch (e) { toast(t("recFail")); return; }
+  if (!data.ok) { try { localStorage.removeItem("dk_admin"); } catch (e) {} toast(t("adminWrong")); return; }
+  try { localStorage.setItem("dk_admin", key); } catch (e) {}
+  showAdmin(key, data);
+}
+function showAdmin(key, data) {
+  const item = (r, btns) => `<div class="admin-item">
+      <b>${esc(r.name)}</b> <span class="meta">· ${esc(catOf(r.category)[lang])}${r.area ? " · " + esc(r.area) : ""}</span>
+      <p class="rec-why">“${esc(r.why)}”</p>
+      <div class="rec-by">👤 ${esc(r.by || "—")} · ${esc(r.date || "")}</div>
+      <div class="actions">${btns}</div></div>`;
+  openOverlay(`
+    <div class="d-hero"><div class="d-noimg">🔐</div><button class="d-back" id="dBack" aria-label="Back">←</button></div>
+    <div class="d-body">
+      <h2>${t("adminTitle")}</h2>
+      <div class="section-title">${t("adminPending")} (${data.pending.length})</div>
+      ${data.pending.length ? data.pending.map(r => item(r,
+        `<button class="btn primary" data-a="approve" data-id="${r.id}">✓ ${t("approve")}</button>
+         <button class="btn danger" data-a="delete" data-id="${r.id}">✕ ${t("del")}</button>`)).join("") : `<p class="section-sub">${t("adminEmpty")}</p>`}
+      <div class="section-title">${t("adminApproved")} (${data.approved.length})</div>
+      ${data.approved.length ? data.approved.map(r => item(r,
+        `<button class="btn danger" data-a="remove" data-id="${r.id}">${t("remove")}</button>`)).join("") : `<p class="section-sub">${t("adminEmpty")}</p>`}
+    </div>`);
+  $("detail").querySelectorAll("[data-a]").forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const d = await adminCall({ key, action: b.dataset.a, id: b.dataset.id });
+      if (d.ok) { RECS = d.approved; try { localStorage.setItem("dk_recs", JSON.stringify(RECS)); } catch (e) {} showAdmin(key, d); render(); }
+    } catch (e) { b.disabled = false; toast(t("recFail")); }
+  });
+}
+
 /* ---------- Ask (AI chat via Cloudflare Worker) ---------- */
 let chat = [];   // {role:"user"|"assistant", content}
 function renderAsk() {
@@ -839,6 +997,7 @@ if ("serviceWorker" in navigator) {
 applyLang();
 route();
 loadSheet();
+loadRecs();
 </script>
 </body>
 </html>
